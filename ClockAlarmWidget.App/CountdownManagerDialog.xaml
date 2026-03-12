@@ -1,0 +1,197 @@
+<Window x:Class="ClockAlarmWidget.App.CountdownManagerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Countdown Events"
+        Width="460" Height="600"
+        MinWidth="400" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Event list ── -->
+        <ListBox x:Name="EventList"
+                 Grid.Row="0"
+                 HorizontalContentAlignment="Stretch"
+                 Margin="0,0,0,10">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <CheckBox Grid.Column="0"
+                                  IsChecked="{Binding IsEnabled}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,10,0"
+                                  Checked="EventEnabled_Changed"
+                                  Unchecked="EventEnabled_Changed"/>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TargetLabel}"
+                                       FontSize="12" Foreground="Gray"/>
+                            <TextBlock Text="{Binding RemainingLabel}"
+                                       FontSize="11" Foreground="Gray"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button Content="Edit"
+                                    Width="50" Margin="0,0,6,0"
+                                    Tag="{Binding Id}"
+                                    Click="EditEvent_Click"/>
+                            <Button Content="Delete"
+                                    Width="56"
+                                    Tag="{Binding Id}"
+                                    Click="DeleteEvent_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- ── Edit panel ── -->
+        <Border Grid.Row="1"
+                x:Name="EditPanel"
+                Visibility="Collapsed"
+                BorderBrush="#CCCCCC"
+                BorderThickness="0,1,0,0"
+                Padding="0,10,0,10">
+            <StackPanel>
+                <TextBlock x:Name="EditPanelTitle"
+                           Text="New Event"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Label -->
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="Label:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <TextBox x:Name="LabelBox"
+                             Grid.Row="0" Grid.Column="1"
+                             Text="Event"
+                             Margin="0,0,0,10"/>
+
+                    <!-- Date -->
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                               Text="Date:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <DatePicker x:Name="DatePicker"
+                                Grid.Row="1" Grid.Column="1"
+                                Margin="0,0,0,10"/>
+
+                    <!-- Time -->
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="Time:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,10">
+                        <Grid Width="56">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="32"/>
+                                <RowDefinition Height="22"/>
+                            </Grid.RowDefinitions>
+                            <Button Grid.Row="0" Content="▲" Click="HourUp_Click"/>
+                            <TextBox Grid.Row="1" x:Name="HourBox"
+                                     Text="09" TextAlignment="Center"
+                                     FontSize="16" FontWeight="SemiBold"
+                                     MaxLength="2"
+                                     PreviewTextInput="NumericOnly_PreviewTextInput"
+                                     LostFocus="HourBox_LostFocus"/>
+                            <Button Grid.Row="2" Content="▼" Click="HourDown_Click"/>
+                        </Grid>
+                        <TextBlock Text=":" FontSize="22" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="8,0"/>
+                        <Grid Width="56">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="32"/>
+                                <RowDefinition Height="22"/>
+                            </Grid.RowDefinitions>
+                            <Button Grid.Row="0" Content="▲" Click="MinuteUp_Click"/>
+                            <TextBox Grid.Row="1" x:Name="MinuteBox"
+                                     Text="00" TextAlignment="Center"
+                                     FontSize="16" FontWeight="SemiBold"
+                                     MaxLength="2"
+                                     PreviewTextInput="NumericOnly_PreviewTextInput"
+                                     LostFocus="MinuteBox_LostFocus"/>
+                            <Button Grid.Row="2" Content="▼" Click="MinuteDown_Click"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Sound -->
+                    <TextBlock Grid.Row="3" Grid.Column="0"
+                               Text="Sound:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <Grid Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SoundFileBox"
+                                 Grid.Column="0"
+                                 IsReadOnly="True"
+                                 Text="Windows Exclamation (default)"/>
+                        <Button Grid.Column="1" Content="Browse"
+                                Width="60" Margin="6,0,0,0"
+                                Click="BrowseSound_Click"/>
+                        <Button Grid.Column="2" Content="Clear"
+                                Width="46" Margin="4,0,0,0"
+                                Click="ClearSound_Click"/>
+                    </Grid>
+
+                    <!-- Save / Cancel -->
+                    <StackPanel Grid.Row="4" Grid.Column="1"
+                                Orientation="Horizontal">
+                        <Button Content="Save"   Width="80" Margin="0,0,8,0"
+                                Click="SaveEvent_Click"/>
+                        <Button Content="Cancel" Width="80"
+                                Click="CancelEdit_Click"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Bottom toolbar ── -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,10,0,0">
+            <Button Content="New Event" Width="90" Margin="0,0,8,0"
+                    Click="NewEvent_Click"/>
+            <Button Content="Close"     Width="80"
+                    Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

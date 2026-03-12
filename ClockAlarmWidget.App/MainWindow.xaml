@@ -1,0 +1,308 @@
+<Window x:Class="ClockAlarmWidget.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="ClockAlarmWidget"
+        Width="380" Height="160"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        Topmost="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.ContextMenu>
+        <ContextMenu x:Name="MainContextMenu">
+
+            <MenuItem Header="Clock Format">
+                <MenuItem x:Name="Menu24Hour"
+                          Header="24 Hour"
+                          IsCheckable="True" IsChecked="True"
+                          Click="Menu24Hour_Click"/>
+                <MenuItem x:Name="Menu12Hour"
+                          Header="12 Hour"
+                          IsCheckable="True" IsChecked="False"
+                          Click="Menu12Hour_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MenuDateLong"
+                          Header="Wednesday, 11 March 2026"
+                          IsCheckable="True" IsChecked="True"
+                          Click="MenuDateLong_Click"/>
+                <MenuItem x:Name="MenuDateShort"
+                          Header="Wed, 11 Mar 2026"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuDateShort_Click"/>
+                <MenuItem x:Name="MenuDateLongUS"
+                          Header="Wednesday, March 11, 2026"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuDateLongUS_Click"/>
+                <MenuItem x:Name="MenuDateShortUS"
+                          Header="Wed, Mar 11, 2026"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuDateShortUS_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Display">
+                <MenuItem x:Name="MenuThemeDark"
+                          Header="Dark"
+                          IsCheckable="True" IsChecked="True"
+                          Click="MenuThemeDark_Click"/>
+                <MenuItem x:Name="MenuThemeLight"
+                          Header="Light"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuThemeLight_Click"/>
+                <MenuItem x:Name="MenuThemeSystem"
+                          Header="System"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuThemeSystem_Click"/>
+                <MenuItem x:Name="MenuThemeCustom"
+                          Header="Custom"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuThemeCustom_Click"/>
+                <Separator/>
+                <MenuItem Header="Background Opacity" StaysOpenOnClick="True">
+                    <Slider x:Name="BgOpacitySlider"
+                            Minimum="10" Maximum="100" Value="90"
+                            Width="160" Margin="4"
+                            ValueChanged="BgOpacitySlider_ValueChanged"/>
+                </MenuItem>
+                <MenuItem Header="Text Opacity" StaysOpenOnClick="True">
+                    <Slider x:Name="TextOpacitySlider"
+                            Minimum="30" Maximum="100" Value="100"
+                            Width="160" Margin="4"
+                            ValueChanged="TextOpacitySlider_ValueChanged"/>
+                </MenuItem>
+            </MenuItem>
+
+            <Separator/>
+            <MenuItem Header="Manage Alarms"          Click="MenuManageAlarms_Click"/>
+            <MenuItem x:Name="MenuTurnOffAllAlarms"
+                      Header="Turn Off All Alarms"
+                      IsCheckable="True" IsChecked="False"
+                      Click="MenuTurnOffAllAlarms_Click"/>
+            <Separator/>
+            <MenuItem Header="Stop Alarm"                   Click="MenuStopAlarm_Click"/>
+            <MenuItem x:Name="MenuStopCountdown"
+                      Header="Stop Countdown Notification"
+                      Visibility="Collapsed"
+                      Click="MenuStopCountdown_Click"/>
+            <Separator/>
+            <MenuItem Header="Weather Settings"        Click="MenuWeatherSettings_Click"/>
+            <MenuItem Header="World Clock Settings"    Click="MenuWorldClockSettings_Click"/>
+            <MenuItem Header="Countdown Events"        Click="MenuCountdownEvents_Click"/>
+            <Separator/>
+            <MenuItem x:Name="MenuAlwaysOnTop"
+                      Header="Always on Top"
+                      IsCheckable="True" IsChecked="False"
+                      Click="MenuAlwaysOnTop_Click"/>
+            <MenuItem x:Name="MenuStartWithWindows"
+                      Header="Start with Windows"
+                      IsCheckable="True" IsChecked="False"
+                      Click="MenuStartWithWindows_Click"/>
+            <Separator/>
+            <MenuItem Header="Help &amp; Tips"         Click="MenuInstructions_Click"/>
+            <Separator/>
+            <MenuItem Header="Exit"                    Click="MenuExit_Click"/>
+
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border x:Name="WidgetBorder"
+            Background="#E61e1e1e"
+            CornerRadius="12"
+            BorderBrush="Transparent"
+            BorderThickness="0">
+
+        <Grid>
+            <Viewbox Stretch="Uniform">
+                <Grid Width="520" Height="210">
+
+                    <!-- ── Clock mode ── -->
+                    <StackPanel x:Name="ClockPanel"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="TimeDisplay"
+                                   Text="00:00:00"
+                                   FontFamily="Consolas"
+                                   FontSize="72" FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   UseLayoutRounding="True"
+                                   TextOptions.TextFormattingMode="Display"/>
+                        <TextBlock x:Name="DateDisplay"
+                                   Text="Wednesday, 11 March 2026"
+                                   FontFamily="Segoe UI"
+                                   FontSize="16"
+                                   Foreground="#AAFFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,4,0,0"/>
+                        <TextBlock x:Name="AlarmDisplay"
+                                   Text="No alarms set"
+                                   FontFamily="Segoe UI"
+                                   FontSize="13"
+                                   Foreground="#66FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- ── Weather mode ── -->
+                    <StackPanel x:Name="WeatherPanel"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Width="460">
+                        <TextBlock x:Name="WeatherCurrentLine"
+                                   Text="London  ☀️  22°C  Sunny"
+                                   FontFamily="Segoe UI"
+                                   FontSize="28" FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="WeatherSubLine"
+                                   Text="Feels like 20°C  ·  Humidity 55%  ·  Wind 12 km/h"
+                                   FontFamily="Segoe UI"
+                                   FontSize="15"
+                                   Foreground="#CCFFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,10,0,0"/>
+                        <TextBlock x:Name="WeatherForecastLine"
+                                   Text="Mon 18/24° ☀️   Tue 15/21° 🌧️   Wed 14/19° ⛅"
+                                   FontFamily="Segoe UI"
+                                   FontSize="13"
+                                   Foreground="#EEFFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,10,0,0"/>
+                        <TextBlock x:Name="WeatherStaleLine"
+                                   Text=""
+                                   FontFamily="Segoe UI"
+                                   FontSize="11"
+                                   Foreground="#66FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- ── World Clock mode ── -->
+                    <StackPanel x:Name="WorldClockPanel"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Width="460">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="WcHomeCityLabel"
+                                           Text="Home"
+                                           FontFamily="Consolas" FontSize="36" FontWeight="Bold"
+                                           Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="WcHomeDateDisplay"
+                                           Text="Wed, 12 Mar"
+                                           FontFamily="Segoe UI" FontSize="12"
+                                           Foreground="#AAFFFFFF" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <TextBlock x:Name="WcHomeTimeDisplay"
+                                           Text="00:00:00"
+                                           FontFamily="Consolas" FontSize="36" FontWeight="Bold"
+                                           Foreground="White" TextAlignment="Right"/>
+                                <TextBlock x:Name="WcHomeOffsetLabel"
+                                           Text="UTC+0"
+                                           FontFamily="Segoe UI" FontSize="12"
+                                           Foreground="#AAFFFFFF" TextAlignment="Right" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Rectangle Height="1" Fill="#44FFFFFF" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="WcSecondCityLabel"
+                                           Text="City 2"
+                                           FontFamily="Consolas" FontSize="36" FontWeight="Bold"
+                                           Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="WcSecondDateDisplay"
+                                           Text="Wed, 12 Mar"
+                                           FontFamily="Segoe UI" FontSize="12"
+                                           Foreground="#AAFFFFFF" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <TextBlock x:Name="WcSecondTimeDisplay"
+                                           Text="00:00:00"
+                                           FontFamily="Consolas" FontSize="36" FontWeight="Bold"
+                                           Foreground="White" TextAlignment="Right"/>
+                                <TextBlock x:Name="WcSecondOffsetLabel"
+                                           Text="UTC+0"
+                                           FontFamily="Segoe UI" FontSize="12"
+                                           Foreground="#AAFFFFFF" TextAlignment="Right" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- ── Countdown mode ── -->
+                    <StackPanel x:Name="CountdownPanel"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="CountdownEventLabel"
+                                   Text="Event"
+                                   FontFamily="Segoe UI"
+                                   FontSize="20" FontWeight="SemiBold"
+                                   Foreground="#AAFFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="460"/>
+                        <TextBlock x:Name="CountdownTimerDisplay"
+                                   Text="00d 00h 00m 00s"
+                                   FontFamily="Consolas"
+                                   FontSize="52" FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,6,0,0"
+                                   UseLayoutRounding="True"
+                                   TextOptions.TextFormattingMode="Display"/>
+                        <TextBlock x:Name="CountdownTargetLabel"
+                                   Text=""
+                                   FontFamily="Segoe UI"
+                                   FontSize="13"
+                                   Foreground="#66FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                </Grid>
+            </Viewbox>
+
+            <!-- Drag / double-click -->
+            <Border Background="Transparent"
+                    MouseLeftButtonDown="Widget_MouseLeftButtonDown"/>
+
+            <TextBlock x:Name="ResizeHandle"
+                       Text="&#x25E2;"
+                       FontSize="16"
+                       Foreground="#44FFFFFF"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Bottom"
+                       Margin="0,0,6,4"
+                       Cursor="SizeNWSE"
+                       MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown"/>
+        </Grid>
+    </Border>
+</Window>
