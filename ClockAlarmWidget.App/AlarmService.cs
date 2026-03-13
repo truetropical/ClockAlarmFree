@@ -17,7 +17,12 @@ namespace ClockAlarmWidget.App
     {
         // ── Free tier limit ───────────────────────────────────────────
         public const int FreeAlarmLimit = 10;
-        public bool AtFreeLimit() => Alarms.Count >= FreeAlarmLimit;
+
+        /// <summary>
+        /// Returns true when the free limit is reached AND the user is not Pro.
+        /// Pro users are never at the limit.
+        /// </summary>
+        public bool AtFreeLimit() => !LicenceService.IsPro && Alarms.Count >= FreeAlarmLimit;
 
         // ── Holiday / global disable ──────────────────────────────────
         public bool AllDisabled { get; set; } = false;
@@ -35,8 +40,6 @@ namespace ClockAlarmWidget.App
         // ── State ─────────────────────────────────────────────────────
         public List<AlarmModel> Alarms { get; private set; } = new();
 
-        // Track which alarms have already fired this minute so they
-        // don't re-fire every tick within the same minute.
         private readonly HashSet<Guid> _firedThisMinute = new();
         private int _lastCheckedMinute = -1;
 
@@ -58,13 +61,11 @@ namespace ClockAlarmWidget.App
         // ── Tick ──────────────────────────────────────────────────────
         private void Tick(object? sender, EventArgs e)
         {
-            // Global holiday/disable switch
             if (AllDisabled) return;
 
             var now = DateTime.Now;
             int currentMinute = now.Hour * 60 + now.Minute;
 
-            // Reset fired-set when we move into a new minute
             if (currentMinute != _lastCheckedMinute)
             {
                 _firedThisMinute.Clear();
@@ -76,17 +77,15 @@ namespace ClockAlarmWidget.App
                 if (_firedThisMinute.Contains(alarm.Id)) continue;
                 if (alarm.Hour != now.Hour || alarm.Minute != now.Minute) continue;
 
-                // Check day-of-week for recurring alarms
                 if (!alarm.IsOneShot)
                 {
-                    int dow = (int)now.DayOfWeek; // 0=Sun
+                    int dow = (int)now.DayOfWeek;
                     if (!alarm.DaysOfWeek[dow]) continue;
                 }
 
                 _firedThisMinute.Add(alarm.Id);
                 AlarmFired?.Invoke(this, new AlarmFiredEventArgs(alarm));
 
-                // Auto-disable one-shot alarms after firing
                 if (alarm.IsOneShot)
                 {
                     alarm.IsEnabled = false;
@@ -96,18 +95,8 @@ namespace ClockAlarmWidget.App
         }
 
         // ── CRUD ──────────────────────────────────────────────────────
-        public void Add(AlarmModel alarm)
-        {
-            Alarms.Add(alarm);
-            Save();
-        }
-
-        public void Remove(Guid id)
-        {
-            Alarms.RemoveAll(a => a.Id == id);
-            Save();
-        }
-
+        public void Add(AlarmModel alarm)    { Alarms.Add(alarm); Save(); }
+        public void Remove(Guid id)          { Alarms.RemoveAll(a => a.Id == id); Save(); }
         public void Update(AlarmModel alarm)
         {
             var idx = Alarms.FindIndex(a => a.Id == alarm.Id);

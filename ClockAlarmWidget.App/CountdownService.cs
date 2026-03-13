@@ -16,7 +16,12 @@ namespace ClockAlarmWidget.App
     {
         // ── Free tier limit ───────────────────────────────────────────
         public const int FreeEventLimit = 1;
-        public bool AtFreeLimit() => Events.Count >= FreeEventLimit;
+
+        /// <summary>
+        /// Returns true when the free limit is reached AND the user is not Pro.
+        /// Pro users are never at the limit.
+        /// </summary>
+        public bool AtFreeLimit() => !LicenceService.IsPro && Events.Count >= FreeEventLimit;
 
         // ── Fired notification ────────────────────────────────────────
         public event EventHandler<CountdownFiredEventArgs>? CountdownFired;
@@ -35,8 +40,6 @@ namespace ClockAlarmWidget.App
         // ── State ─────────────────────────────────────────────────────
         public List<CountdownEvent> Events { get; private set; } = new();
 
-        // Track which event IDs have already fired this session so we
-        // don't re-fire on every tick after expiry.
         private readonly HashSet<Guid> _fired = new();
 
         // ── Lifecycle ─────────────────────────────────────────────────
@@ -65,24 +68,12 @@ namespace ClockAlarmWidget.App
         }
 
         // ── CRUD ──────────────────────────────────────────────────────
-        public void Add(CountdownEvent ev)
-        {
-            Events.Add(ev);
-            Save();
-        }
-
-        public void Remove(Guid id)
-        {
-            Events.RemoveAll(e => e.Id == id);
-            _fired.Remove(id);
-            Save();
-        }
-
+        public void Add(CountdownEvent ev)    { Events.Add(ev); Save(); }
+        public void Remove(Guid id)           { Events.RemoveAll(e => e.Id == id); _fired.Remove(id); Save(); }
         public void Update(CountdownEvent ev)
         {
             var idx = Events.FindIndex(e => e.Id == ev.Id);
             if (idx >= 0) Events[idx] = ev;
-            // If target was pushed forward, allow it to fire again
             if (ev.Target > DateTime.Now) _fired.Remove(ev.Id);
             Save();
         }

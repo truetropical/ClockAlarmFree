@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Win32;
+using NAudio.Wave;
+using NAudio.CoreAudioApi;
 
 namespace ClockAlarmWidget.App
 {
@@ -16,7 +19,7 @@ namespace ClockAlarmWidget.App
         public string TargetLabel    { get; set; } = "";
         public string RemainingLabel { get; set; } = "";
 
-        public static CountdownViewModel From(CountdownEvent ev)
+        public static CountdownViewModel From(CountdownEvent ev, string dateFormat = "ddd, d MMM yyyy")
         {
             string remaining;
             if (ev.IsExpired)
@@ -34,12 +37,16 @@ namespace ClockAlarmWidget.App
                     remaining = $"in {ts.Minutes}m {ts.Seconds}s";
             }
 
+            string datePart;
+            try   { datePart = ev.Target.ToString(dateFormat); }
+            catch { datePart = ev.Target.ToString("ddd, d MMM yyyy"); }
+
             return new CountdownViewModel
             {
                 Id             = ev.Id,
                 IsEnabled      = ev.IsEnabled,
                 Label          = ev.Label,
-                TargetLabel    = ev.Target.ToString("ddd, d MMM yyyy  HH:mm"),
+                TargetLabel    = $"{datePart}  {ev.Target:HH:mm}",
                 RemainingLabel = remaining
             };
         }
@@ -48,16 +55,137 @@ namespace ClockAlarmWidget.App
     public partial class CountdownManagerDialog : Window
     {
         private readonly CountdownService _service;
-        private Guid?   _editingId;
-        private int     _hour   = 9;
-        private int     _minute = 0;
-        private string? _soundFile = null;   // null = system default
+        private readonly string _dateFormat;
+        private Guid? _editingId;
+        private int   _hour   = 9;
+        private int   _minute = 0;
 
-        public CountdownManagerDialog(CountdownService service)
+        // ── Sound list ────────────────────────────────────────────────
+        private List<SoundEntry> _sounds = new();
+
+        // ── Preview player ────────────────────────────────────────────
+        private WasapiOut?  _previewOut;
+        private LoopStream? _previewLoop;
+
+        public CountdownManagerDialog(CountdownService service, string dateFormat = "ddd, d MMM yyyy")
         {
-            _service = service;
+            _service    = service;
+            _dateFormat = dateFormat;
             InitializeComponent();
+            LoadSounds();
             RefreshList();
+            Closed += (s, e) => StopPreview();
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        // Sound list — identical to AlarmManagerDialog.LoadSounds()
+        // ════════════════════════════════════════════════════════════════
+        private void LoadSounds()
+        {
+            var mediaDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media");
+
+            var preferred = new[]
+            {
+                "Windows Alarm.wav", "Alarm01.wav", "Alarm02.wav", "Alarm03.wav",
+                "Alarm04.wav", "Alarm05.wav", "Alarm06.wav", "Alarm07.wav",
+                "Alarm08.wav", "Alarm09.wav", "Alarm10.wav",
+                "Windows Notify.wav", "Windows Ding.wav", "Windows Exclamation.wav"
+            };
+
+            var found = new List<SoundEntry>();
+
+            foreach (var name in preferred)
+            {
+                var path = Path.Combine(mediaDir, name);
+                if (File.Exists(path))
+                    found.Add(new SoundEntry
+                    {
+                        DisplayName = Path.GetFileNameWithoutExtension(name),
+                        FilePath    = path
+                    });
+            }
+
+            if (Directory.Exists(mediaDir))
+            {
+                var others = Directory.GetFiles(mediaDir, "*.wav")
+                    .OrderBy(f => f)
+                    .Where(f => !found.Any(s =>
+                        s.FilePath.Equals(f, StringComparison.OrdinalIgnoreCase)));
+
+                foreach (var f in others)
+                    found.Add(new SoundEntry
+                    {
+                        DisplayName = Path.GetFileNameWithoutExtension(f),
+                        FilePath    = f
+                    });
+            }
+
+            _sounds = found;
+            SoundCombo.ItemsSource = _sounds;
+            if (_sounds.Count > 0)
+                SoundCombo.SelectedIndex = 0;
+        }
+
+        private void SelectSound(string? filePath)
+        {
+            if (filePath == null)
+            {
+                SoundCombo.SelectedIndex = 0;
+                return;
+            }
+            var entry = _sounds.FirstOrDefault(s =>
+                s.FilePath.Equals(filePath, StringComparison.OrdinalIgnoreCase));
+            SoundCombo.SelectedItem = entry ?? (_sounds.Count > 0 ? _sounds[0] : null);
+        }
+
+        private string? SelectedSoundPath =>
+            (SoundCombo.SelectedItem as SoundEntry)?.FilePath;
+
+        // ════════════════════════════════════════════════════════════════
+        // Preview — identical pattern to AlarmManagerDialog
+        // ════════════════════════════════════════════════════════════════
+        private void SoundCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_previewOut != null)
+                StartPreview();
+        }
+
+        private void PreviewSound_Click(object sender, RoutedEventArgs e)
+            => StartPreview();
+
+        private void StopPreview_Click(object sender, RoutedEventArgs e)
+            => StopPreview();
+
+        private void StartPreview()
+        {
+            StopPreview();
+            var path = SelectedSoundPath;
+            if (path == null || !File.Exists(path)) return;
+
+            try
+            {
+                float gain   = (float)(VolumeSlider.Value / 100.0);
+                var reader   = new AudioFileReader(path) { Volume = gain };
+                _previewLoop = new LoopStream(reader);
+                _previewOut  = new WasapiOut(AudioClientShareMode.Shared, 200);
+                _previewOut.Init(_previewLoop);
+                _previewOut.Play();
+            }
+            catch { }
+        }
+
+        private void StopPreview()
+        {
+            try
+            {
+                _previewOut?.Stop();
+                _previewOut?.Dispose();
+                _previewOut  = null;
+                _previewLoop?.Dispose();
+                _previewLoop = null;
+            }
+            catch { }
         }
 
         // ════════════════════════════════════════════════════════════════
@@ -66,7 +194,7 @@ namespace ClockAlarmWidget.App
         private void RefreshList()
         {
             EventList.ItemsSource = _service.Events
-                .Select(CountdownViewModel.From)
+                .Select(ev => CountdownViewModel.From(ev, _dateFormat))
                 .ToList();
         }
 
@@ -97,11 +225,12 @@ namespace ClockAlarmWidget.App
             if (ev == null) return;
 
             _editingId = ev.Id;
-            EditPanelTitle.Text = "Edit Event";
-            LabelBox.Text       = ev.Label;
+            EditPanelTitle.Text     = "Edit Event";
+            LabelBox.Text           = ev.Label;
             DatePicker.SelectedDate = ev.Target.Date;
             SetSpinners(ev.Target.Hour, ev.Target.Minute);
-            SetSoundFile(ev.SoundFile);
+            SelectSound(ev.SoundFile);
+            VolumeSlider.Value = ev.Volume;
             ShowEditPanel();
         }
 
@@ -121,24 +250,36 @@ namespace ClockAlarmWidget.App
             }
 
             _editingId = null;
-            EditPanelTitle.Text = "New Event";
-            LabelBox.Text       = "Event";
+            EditPanelTitle.Text     = "New Event";
+            LabelBox.Text           = "Event";
             DatePicker.SelectedDate = DateTime.Today.AddDays(7);
             SetSpinners(9, 0);
-            SetSoundFile(null);
+            if (_sounds.Count > 0) SoundCombo.SelectedIndex = 0;
+            VolumeSlider.Value = 80;
             ShowEditPanel();
         }
 
-        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            StopPreview();
+            Close();
+        }
 
         // ════════════════════════════════════════════════════════════════
         // Edit panel
         // ════════════════════════════════════════════════════════════════
         private void ShowEditPanel()  => EditPanel.Visibility = Visibility.Visible;
-        private void CloseEditPanel() { EditPanel.Visibility  = Visibility.Collapsed; _editingId = null; }
+
+        private void CloseEditPanel()
+        {
+            StopPreview();
+            EditPanel.Visibility = Visibility.Collapsed;
+            _editingId = null;
+        }
 
         private void SaveEvent_Click(object sender, RoutedEventArgs e)
         {
+            StopPreview();
             CommitSpinnerText();
 
             if (DatePicker.SelectedDate == null)
@@ -166,7 +307,8 @@ namespace ClockAlarmWidget.App
             ev.Label     = string.IsNullOrWhiteSpace(LabelBox.Text) ? "Event" : LabelBox.Text.Trim();
             ev.Target    = target;
             ev.IsEnabled = true;
-            ev.SoundFile = _soundFile;
+            ev.SoundFile = SelectedSoundPath;
+            ev.Volume    = (int)VolumeSlider.Value;
 
             if (_editingId.HasValue && _service.Events.Any(x => x.Id == _editingId.Value))
                 _service.Update(ev);
@@ -181,28 +323,13 @@ namespace ClockAlarmWidget.App
             => CloseEditPanel();
 
         // ════════════════════════════════════════════════════════════════
-        // Sound picker
+        // Volume slider
         // ════════════════════════════════════════════════════════════════
-        private void BrowseSound_Click(object sender, RoutedEventArgs e)
+        private void VolumeSlider_ValueChanged(object sender,
+            RoutedPropertyChangedEventArgs<double> e)
         {
-            var dlg = new OpenFileDialog
-            {
-                Title  = "Select Notification Sound",
-                Filter = "Audio files (*.wav;*.mp3)|*.wav;*.mp3|All files (*.*)|*.*"
-            };
-            if (dlg.ShowDialog() == true)
-                SetSoundFile(dlg.FileName);
-        }
-
-        private void ClearSound_Click(object sender, RoutedEventArgs e)
-            => SetSoundFile(null);
-
-        private void SetSoundFile(string? path)
-        {
-            _soundFile = string.IsNullOrWhiteSpace(path) ? null : path;
-            SoundFileBox.Text = _soundFile == null
-                ? "Windows Exclamation (default)"
-                : System.IO.Path.GetFileName(_soundFile);
+            if (VolumeLabel != null)
+                VolumeLabel.Text = $"{(int)VolumeSlider.Value}%";
         }
 
         // ════════════════════════════════════════════════════════════════

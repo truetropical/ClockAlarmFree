@@ -10,10 +10,13 @@ namespace ClockAlarmWidget.App
         public bool     IsEnabled { get; set; } = true;
 
         /// <summary>
-        /// Optional path to a .wav/.mp3 file.
-        /// Null / empty = use Windows "Exclamation" system sound.
+        /// Full path to a .wav file from Windows\Media (or any .wav).
+        /// Null / empty = first sound in the list (Windows Alarm / Alarm01).
         /// </summary>
-        public string? SoundFile  { get; set; } = null;
+        public string? SoundFile { get; set; } = null;
+
+        /// <summary>0–100, maps to NAudio Volume float at playback time.</summary>
+        public int Volume { get; set; } = 80;
 
         public TimeSpan Remaining => Target - DateTime.Now;
         public bool     IsExpired => DateTime.Now >= Target;

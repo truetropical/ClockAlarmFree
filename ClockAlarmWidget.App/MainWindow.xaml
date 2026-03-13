@@ -42,6 +42,12 @@
                           Header="Wed, Mar 11, 2026"
                           IsCheckable="True" IsChecked="False"
                           Click="MenuDateShortUS_Click"/>
+                <!-- Shown only when Pro is active -->
+                <MenuItem x:Name="MenuDateCustom"
+                          Header="Custom Date Format… (Pro)"
+                          IsCheckable="True" IsChecked="False"
+                          Visibility="Collapsed"
+                          Click="MenuDateCustom_Click"/>
             </MenuItem>
 
             <MenuItem Header="Display">
@@ -83,15 +89,30 @@
                       IsCheckable="True" IsChecked="False"
                       Click="MenuTurnOffAllAlarms_Click"/>
             <Separator/>
-            <MenuItem Header="Stop Alarm"                   Click="MenuStopAlarm_Click"/>
+            <MenuItem Header="Stop Alarm"             Click="MenuStopAlarm_Click"/>
             <MenuItem x:Name="MenuStopCountdown"
                       Header="Stop Countdown Notification"
                       Visibility="Collapsed"
                       Click="MenuStopCountdown_Click"/>
             <Separator/>
-            <MenuItem Header="Weather Settings"        Click="MenuWeatherSettings_Click"/>
-            <MenuItem Header="World Clock Settings"    Click="MenuWorldClockSettings_Click"/>
-            <MenuItem Header="Countdown Events"        Click="MenuCountdownEvents_Click"/>
+            <MenuItem Header="Weather Settings"       Click="MenuWeatherSettings_Click"/>
+            <MenuItem Header="World Clock Settings"   Click="MenuWorldClockSettings_Click"/>
+            <MenuItem Header="Countdown Events"       Click="MenuCountdownEvents_Click"/>
+            <Separator/>
+
+            <!-- ── Auto-Cycle submenu ── -->
+            <MenuItem Header="Auto-Cycle Interval">
+                <MenuItem x:Name="MenuAutoCycle5Min"
+                          Header="Auto-Cycle (5 min)"
+                          IsCheckable="True" IsChecked="False"
+                          Click="MenuAutoCycle5Min_Click"/>
+                <MenuItem x:Name="MenuAutoCycleCustom"
+                          Header="Custom Interval (Pro)"
+                          IsCheckable="True" IsChecked="False"
+                          Visibility="Collapsed"
+                          Click="MenuAutoCycleCustom_Click"/>
+            </MenuItem>
+
             <Separator/>
             <MenuItem x:Name="MenuAlwaysOnTop"
                       Header="Always on Top"
@@ -102,9 +123,16 @@
                       IsCheckable="True" IsChecked="False"
                       Click="MenuStartWithWindows_Click"/>
             <Separator/>
-            <MenuItem Header="Help &amp; Tips"         Click="MenuInstructions_Click"/>
+            <MenuItem Header="Help &amp; Tips"        Click="MenuInstructions_Click"/>
             <Separator/>
-            <MenuItem Header="Exit"                    Click="MenuExit_Click"/>
+
+            <MenuItem x:Name="MenuUpgradeToPro"
+                      Header="⭐ Upgrade to Pro"
+                      FontWeight="SemiBold"
+                      Click="MenuUpgradeToPro_Click"/>
+            <Separator x:Name="MenuUpgradeToProSeparator"/>
+
+            <MenuItem Header="Exit"                   Click="MenuExit_Click"/>
 
         </ContextMenu>
     </Window.ContextMenu>
