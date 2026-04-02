@@ -2,30 +2,32 @@ using System;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace ClockAlarmWidget.App
 {
-    // ── Weather data models ───────────────────────────────────────────
     public class WeatherCurrent
     {
         public double TempC { get; set; }
-        public double TempF { get; set; }
+        public double TempF => TempC * 9.0 / 5.0 + 32.0;
         public double FeelsLikeC { get; set; }
-        public double FeelsLikeF { get; set; }
+        public double FeelsLikeF => FeelsLikeC * 9.0 / 5.0 + 32.0;
         public string Condition { get; set; } = "";
+        public string Icon { get; set; } = "";
         public int Humidity { get; set; }
         public double WindKph { get; set; }
-        public double WindMph { get; set; }
+        public double WindMph => WindKph / 1.60934;
     }
 
     public class WeatherDay
     {
-        public string Date { get; set; } = "";          // "Mon", "Tue" etc
+        public string Date { get; set; } = "";
         public double MaxC { get; set; }
-        public double MaxF { get; set; }
+        public double MaxF => MaxC * 9.0 / 5.0 + 32.0;
         public double MinC { get; set; }
-        public double MinF { get; set; }
+        public double MinF => MinC * 9.0 / 5.0 + 32.0;
         public string Condition { get; set; } = "";
+        public string Icon { get; set; } = "";
         public int ChanceOfRain { get; set; }
     }
 
@@ -41,15 +43,11 @@ namespace ClockAlarmWidget.App
 
     public class WeatherService
     {
-        private static readonly HttpClient _http = new()
-        {
-            Timeout = TimeSpan.FromSeconds(10)
-        };
+        private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
         private WeatherData? _cached;
         public WeatherData? Cached => _cached;
 
-        // ── Fetch from WeatherAPI.com ─────────────────────────────────
         public async Task<(WeatherData? data, string? error)> FetchAsync(
             string apiKey, string location, bool useCelsius)
         {
@@ -60,10 +58,8 @@ namespace ClockAlarmWidget.App
 
             try
             {
-                var url = $"https://api.weatherapi.com/v1/forecast.json" +
-                          $"?key={Uri.EscapeDataString(apiKey)}" +
-                          $"&q={Uri.EscapeDataString(location)}" +
-                          $"&days=3&aqi=no&alerts=no";
+                // Visual Crossing Timeline API (metric units, 3 days for free tier panel)
+                var url = $"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{Uri.EscapeDataString(location)}?key={Uri.EscapeDataString(apiKey)}&unitGroup=metric&days=3&contentType=json";
 
                 var response = await _http.GetStringAsync(url);
                 var data = Parse(response);
@@ -74,8 +70,7 @@ namespace ClockAlarmWidget.App
                 }
                 return (data, null);
             }
-            catch (HttpRequestException ex) when
-                (ex.Message.Contains("401") || ex.Message.Contains("403"))
+            catch (HttpRequestException ex) when (ex.Message.Contains("401") || ex.Message.Contains("403"))
             {
                 return (null, "Invalid API key.");
             }
@@ -93,18 +88,14 @@ namespace ClockAlarmWidget.App
             }
         }
 
-        // ── Test connection (for settings dialog) ─────────────────────
-        public async Task<(bool success, string message)> TestAsync(
-            string apiKey, string location)
+        public async Task<(bool success, string message)> TestAsync(string apiKey, string location)
         {
             var (data, error) = await FetchAsync(apiKey, location, true);
             if (data != null)
-                return (true, $"Connected — {data.CityName}, {data.Country}  " +
-                              $"{data.Current.TempC:F1}°C");
+                return (true, $"Connected — {data.CityName}, {data.Country}  {data.Current.TempC:F1}°C");
             return (false, error ?? "Unknown error.");
         }
 
-        // ── Parse JSON response ───────────────────────────────────────
         private static WeatherData? Parse(string json)
         {
             try
@@ -112,51 +103,41 @@ namespace ClockAlarmWidget.App
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
-                var loc     = root.GetProperty("location");
-                var current = root.GetProperty("current");
-                var condEl  = current.GetProperty("condition");
-                var forecastDays = root
-                    .GetProperty("forecast")
-                    .GetProperty("forecastday");
+                var resolvedAddress = root.GetProperty("resolvedAddress").GetString() ?? "";
+                var parts = resolvedAddress.Split(',');
+
+                var current = root.GetProperty("currentConditions");
+                var daysEl = root.GetProperty("days");
 
                 var data = new WeatherData
                 {
-                    CityName = loc.GetProperty("name").GetString() ?? "",
-                    Country  = loc.GetProperty("country").GetString() ?? "",
-                    Current  = new WeatherCurrent
+                    CityName = parts[0].Trim(),
+                    Country = parts.Length > 1 ? parts[^1].Trim() : "",
+                    Current = new WeatherCurrent
                     {
-                        TempC      = current.GetProperty("temp_c").GetDouble(),
-                        TempF      = current.GetProperty("temp_f").GetDouble(),
-                        FeelsLikeC = current.GetProperty("feelslike_c").GetDouble(),
-                        FeelsLikeF = current.GetProperty("feelslike_f").GetDouble(),
-                        Condition  = condEl.GetProperty("text").GetString() ?? "",
-                        Humidity   = current.GetProperty("humidity").GetInt32(),
-                        WindKph    = current.GetProperty("wind_kph").GetDouble(),
-                        WindMph    = current.GetProperty("wind_mph").GetDouble(),
+                        TempC = GetDoubleSafe(current, "temp"),
+                        FeelsLikeC = GetDoubleSafe(current, "feelslike"),
+                        Condition = current.GetProperty("conditions").GetString() ?? "",
+                        Icon = current.GetProperty("icon").GetString() ?? "",
+                        Humidity = (int)GetDoubleSafe(current, "humidity"),
+                        WindKph = GetDoubleSafe(current, "windspeed")
                     }
                 };
 
                 var days = new System.Collections.Generic.List<WeatherDay>();
-                foreach (var dayEl in forecastDays.EnumerateArray())
+                foreach (var day in daysEl.EnumerateArray().Take(3))
                 {
-                    var dateStr = dayEl.GetProperty("date").GetString() ?? "";
-                    var day     = dayEl.GetProperty("day");
-                    var dayCond = day.GetProperty("condition");
-
-                    // Parse date to short day name
-                    var dayName = DateTime.TryParse(dateStr, out var dt)
-                        ? dt.ToString("ddd")
-                        : dateStr;
+                    var dateStr = day.GetProperty("datetime").GetString() ?? "";
+                    var dayName = DateTime.TryParse(dateStr, out var dt) ? dt.ToString("ddd") : dateStr;
 
                     days.Add(new WeatherDay
                     {
-                        Date         = dayName,
-                        MaxC         = day.GetProperty("maxtemp_c").GetDouble(),
-                        MaxF         = day.GetProperty("maxtemp_f").GetDouble(),
-                        MinC         = day.GetProperty("mintemp_c").GetDouble(),
-                        MinF         = day.GetProperty("mintemp_f").GetDouble(),
-                        Condition    = dayCond.GetProperty("text").GetString() ?? "",
-                        ChanceOfRain = day.GetProperty("daily_chance_of_rain").GetInt32(),
+                        Date = dayName,
+                        MaxC = GetDoubleSafe(day, "tempmax"),
+                        MinC = GetDoubleSafe(day, "tempmin"),
+                        Condition = day.GetProperty("conditions").GetString() ?? "",
+                        Icon = day.GetProperty("icon").GetString() ?? "",
+                        ChanceOfRain = (int)GetDoubleSafe(day, "precipprob")
                     });
                 }
                 data.Forecast = days.ToArray();
@@ -165,21 +146,41 @@ namespace ClockAlarmWidget.App
             catch { return null; }
         }
 
-        // ── Condition to emoji ────────────────────────────────────────
-        public static string ConditionEmoji(string condition)
+        private static double GetDoubleSafe(JsonElement el, string prop)
         {
-            var c = condition.ToLowerInvariant();
-            if (c.Contains("sunny") || c.Contains("clear"))      return "☀️";
-            if (c.Contains("partly cloudy"))                      return "⛅";
-            if (c.Contains("cloudy") || c.Contains("overcast"))  return "☁️";
-            if (c.Contains("thunder"))                            return "⛈️";
-            if (c.Contains("snow") || c.Contains("blizzard"))    return "❄️";
-            if (c.Contains("sleet") || c.Contains("ice"))        return "🌨️";
-            if (c.Contains("drizzle") || c.Contains("mist")
-                || c.Contains("fog"))                             return "🌫️";
-            if (c.Contains("rain") || c.Contains("shower"))      return "🌧️";
-            if (c.Contains("wind"))                               return "💨";
-            return "🌡️";
+            if (el.TryGetProperty(prop, out var val) && val.ValueKind != JsonValueKind.Null)
+            {
+                if (val.ValueKind == JsonValueKind.Number) return val.GetDouble();
+                if (val.ValueKind == JsonValueKind.String && double.TryParse(val.GetString(), out var d)) return d;
+            }
+            return 0;
         }
+
+        public static string IconToEmoji(string icon)
+        {
+            return icon.ToLowerInvariant() switch
+            {
+                "clear-day" => "☀️",
+                "clear-night" => "🌙",
+                "partly-cloudy-day" => "⛅",
+                "partly-cloudy-night" => "☁️",
+                "cloudy" => "☁️",
+                "fog" => "🌫️",
+                "wind" => "💨",
+                "rain" => "🌧️",
+                "showers-day" => "🌦️",
+                "showers-night" => "🌧️",
+                "thunder-rain" => "⛈️",
+                "thunder-showers-day" => "⛈️",
+                "thunder-showers-night" => "⛈️",
+                "snow" => "❄️",
+                "snow-showers-day" => "🌨️",
+                "snow-showers-night" => "🌨️",
+                _ => "🌡️"
+            };
+        }
+
+        // Backwards compatibility for MainWindow.Weather.cs which still expects ConditionEmoji
+        public static string ConditionEmoji(string condition) => IconToEmoji(condition);
     }
 }

@@ -1,315 +1,118 @@
 <Window x:Class="ClockAlarmWidget.App.InstructionsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ClockAlarmWidget — Help &amp; Tips"
-        Width="500" Height="620"
-        MinWidth="420" MinHeight="480"
+        Title="Tips"
+        Width="640" Height="780"
+        MinWidth="500" MinHeight="640"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize">
+        ResizeMode="CanResize"
+        FontFamily="Segoe UI"
+        Background="{DynamicResource ThemeBackgroundBrush}"
+        Foreground="{DynamicResource ThemeForegroundBrush}">
 
-    <Grid>
+    <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0"
-                      VerticalScrollBarVisibility="Auto"
-                      Padding="20,20,20,0">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0" Margin="0,0,0,14">
             <StackPanel>
 
-                <!-- ── Widget Interaction ── -->
-                <TextBlock Text="Widget Interaction"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Widget Basics -->
+                <TextBlock Text="Widget Controls" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Corner handle ◢</Run>
-                            <Run> — drag to resize (aspect ratio is locked automatically)</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Double-click</Run>
-                            <Run> — cycle display modes: Clock → Weather → World Clock → Countdown → Clock</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Single-click &amp; drag</Run>
-                            <Run> — reposition the widget anywhere on screen</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Right-click</Run>
-                            <Run> — open context menu for all settings and options</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Move the widget</Run><Run> — Click and drag anywhere on the widget background.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Resize</Run><Run> — Drag the bottom-right corner handle (◢). The layout scales automatically.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Change Display</Run><Run> — Double-click the widget to instantly rotate through modes: Clock → Weather → World Clock → Countdown.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Settings Menu</Run><Run> — Right-click anywhere on the widget to open the main menu.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Alarms ── -->
-                <TextBlock Text="Alarms"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Appearance -->
+                <TextBlock Text="Appearance &amp; Settings" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Countdown</Run>
-                            <Run> — the next alarm always counts down on the Clock face, even while viewing other modes</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Turn Off All Alarms</Run>
-                            <Run> — holiday/travel mode; suppresses all alarms without deleting them. Persists across restarts until unchecked</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Snooze</Run>
-                            <Run> — creates a new one-shot alarm at the snooze time, inheriting the original sound and volume</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Free tier</Run>
-                            <Run> — up to 10 alarms, Windows system sounds, recurring by day of week, one-shot alarms removed after firing</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Pro</Run>
-                            <Run> — unlimited alarms, custom sound files, additional snooze intervals</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Auto-Cycle</Run><Run> — Set the widget to automatically rotate displays. </Run><Run FontWeight="SemiBold">Free:</Run><Run> 5 minute intervals. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Custom precise intervals.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Clock Format</Run><Run> — Toggle 12/24 hour formatting and preset dates. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Write your own custom date formats (e.g. yyyy-MM-dd).</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Themes</Run><Run> — Choose between System, Dark, and Light mode, and adjust transparency sliders. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Inject your own exact HEX colors.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Weather ── -->
-                <TextBlock Text="Weather"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Alarms -->
+                <TextBlock Text="Alarms" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">API key required</Run>
-                            <Run> — requires a free WeatherAPI.com account (BYOK). Configure via Weather Settings in the right-click menu</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Forecast format</Run>
-                            <Run> — each day shows: day name · min/max temp · condition emoji · chance of rain (if &gt; 0%)</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Refresh</Run>
-                            <Run> — data refreshes automatically every 30 minutes</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Offline</Run>
-                            <Run> — cached data is shown with an age indicator when the network is unavailable</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Free tier</Run>
-                            <Run> — current conditions + 3-day forecast</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Pro</Run>
-                            <Run> — 16-day daily forecast + 7-day hourly forecast</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Alerts</Run><Run> — The next upcoming alarm counts down prominently on the main Clock screen.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Holiday Mode</Run><Run> — Click "All Alarms Holiday Off" to silence everything without deleting your setups.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Up to 10 alarms, basic repeating (days of the week), standard Windows notification sounds.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Pro Version</Run><Run> — Unlimited alarms. Advanced repeating (Date of Month, Every X Days, Nth Weekday). Load your own .wav sound files.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── World Clock ── -->
-                <TextBlock Text="World Clock"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Events -->
+                <TextBlock Text="Countdown Events" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Date per city</Run>
-                            <Run> — each city row shows its local date, useful when cities span midnight</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">DST</Run>
-                            <Run> — daylight saving transitions are handled automatically using Windows system timezones</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Timezone search</Run>
-                            <Run> — type in the search box to filter; double-click a result to confirm selection</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Free tier</Run>
-                            <Run> — home city + one additional city shown on the widget</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Pro</Run>
-                            <Run> — unlimited favourite cities in a floating world clock panel, plus timezone calculator</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Tracking</Run><Run> — Track specific future dates (e.g. Holidays, Birthdays). They display on the dedicated Countdown widget mode.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free vs Pro</Run><Run> — Free tier allows 1 active event tracking. Pro unlocks unlimited events and custom sounds.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Countdown to Event ── -->
-                <TextBlock Text="Countdown to Event"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Weather -->
+                <TextBlock Text="Weather" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Widget mode</Run>
-                            <Run> — shown on the 4th double-click cycle (Clock → Weather → World Clock → Countdown)</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Free tier</Run>
-                            <Run> — 1 event countdown displayed on the widget</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Pro</Run>
-                            <Run> — unlimited events; widget shows countdown to the nearest upcoming event with the next event listed below it, matching the alarm display format</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Setup</Run><Run> — Weather requires a free API key from weatherapi.com. Right-click and choose "Weather Forecast" to configure it.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Updates</Run><Run> — Once configured, the weather silently updates in the background every 30 minutes.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free vs Pro</Run><Run> — The free version displays current weather conditions and a basic forecast. Pro unlocks advanced charting features (coming soon).</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Stopwatch ── -->
-                <TextBlock Text="Stopwatch  (Pro)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: World Clock -->
+                <TextBlock Text="World Clock" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run> — launches as a separate floating window; lap times, start/stop/reset. Does not occupy a widget cycle</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Your Home city and one alternative city display side-by-side. Handles Daylight Saving Time mathematically.</Run></TextBlock>
+                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Pro Version</Run><Run> — Unlocks a large floating World Clock tool showing an unlimited list of favorite cities, complete with an interactive Timezone Conversion Calculator.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Timer / Countdown ── -->
-                <TextBlock Text="Timer / Countdown  (Pro)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Floating Tools -->
+                <TextBlock Text="Stopwatch &amp; Timer (Pro)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run> — separate floating window; set a duration, counts down to zero with an optional alarm sound on completion</Run>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}">These are exclusive Pro features that spawn dedicated resizable windows that operate entirely separate from the main widget. Includes lap times, custom durations, presets, and background execution capabilities.</TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- ── Timezone Calculator ── -->
-                <TextBlock Text="Timezone Calculator  (Pro)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
+                <!-- Section: Contact -->
+                <TextBlock Text="Contact Developer" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                <Border Background="{DynamicResource ThemeBannerBackgroundBrush}" BorderBrush="{DynamicResource ThemeBannerBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,8">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run> — floating window; pick any time in any timezone and instantly see the equivalent in all your saved cities. Useful for scheduling across regions</Run>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- ── Pomodoro ── -->
-                <TextBlock Text="Pomodoro  (Pro)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run> — the Pomodoro technique breaks work into focused intervals (typically 25 minutes) separated by short breaks (5 minutes), with a longer break after every 4 cycles</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run> — Pro implementation: configurable work/break durations, session counter, sound notifications, floating window</Run>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- ── MS Store / MSIX ── -->
-                <TextBlock Text="MS Store &amp; MSIX Packaging  (Pro distribution)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">MSIX</Run>
-                            <Run> — the modern Windows packaging format; provides clean install/uninstall, automatic updates via the Store, and sandboxed app identity</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">MS Store</Run>
-                            <Run> — distribution through the Microsoft Store enables discoverability, user reviews, and built-in payment handling for the Pro upgrade</Run>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- ── IAP ── -->
-                <TextBlock Text="In-App Purchase (Pro upgrade)"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Windows.Services.Store API</Run>
-                            <Run> — the official Microsoft API for in-app purchases on Windows 10/11. Handles purchase flow, licence verification, and restoration of purchases across devices signed into the same Microsoft account</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run> — the free tier runs with no account required. Pro features unlock instantly after purchase with no app restart needed</Run>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- ── Display ── -->
-                <TextBlock Text="Display &amp; Themes"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#F5F5F5" CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Themes</Run>
-                            <Run> — Dark, Light, System (follows Windows setting), or Custom with a live colour preview</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Opacity</Run>
-                            <Run> — background and text opacity are independently adjustable via the Display menu</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            <Run FontWeight="SemiBold">Always on Top</Run>
-                            <Run> — keeps the widget above all other windows</Run>
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap">
-                            <Run FontWeight="SemiBold">Pro</Run>
-                            <Run> — additional themes, multiple widget profiles, ambient sounds, hotkeys, multi-monitor pin, export/import settings</Run>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- ── Contact ── -->
-                <TextBlock Text="Contact Developer"
-                           FontSize="14" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
-                <Border Background="#E8F5E9"
-                        BorderBrush="#A5D6A7"
-                        BorderThickness="1"
-                        CornerRadius="4"
-                        Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                            For bug reports, feature requests, or general feedback:
-                        </TextBlock>
-                        <TextBlock FontWeight="SemiBold">
-                            <Hyperlink NavigateUri="mailto:sendtowizzard@gmail.com"
-                                       RequestNavigate="Hyperlink_RequestNavigate">
-                                sendtowizzard@gmail.com
-                            </Hyperlink>
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource ThemeBannerForegroundBrush}">For bug reports, feature requests, or general feedback:</TextBlock>
+                        <TextBlock FontWeight="SemiBold"><Hyperlink NavigateUri="mailto:sendtowizzard@gmail.com" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{DynamicResource ThemeBannerForegroundBrush}">sendtowizzard@gmail.com</Hyperlink></TextBlock>
                     </StackPanel>
                 </Border>
 
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Close button -->
-        <Border Grid.Row="1"
-                BorderBrush="#DDDDDD"
-                BorderThickness="0,1,0,0"
-                Padding="20,12">
-            <Button Content="Close"
-                    Width="80"
-                    HorizontalAlignment="Right"
-                    Click="Close_Click"/>
-        </Border>
+        <Grid Grid.Row="1">
+            <Button Content="Close" Width="100" HorizontalAlignment="Right" Style="{StaticResource ProfessionalButton}" Click="Close_Click"/>
+        </Grid>
     </Grid>
 </Window>

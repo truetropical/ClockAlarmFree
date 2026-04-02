@@ -33,9 +33,8 @@ namespace ClockAlarmWidget.App
             TimeLabel.Text = $"{alarm.Hour:D2}:{alarm.Minute:D2}";
             NameLabel.Text = StripSnoozeSuffix(alarm.Label);
 
-            var screen = SystemParameters.WorkArea;
-            Left = screen.Right - Width - 16;
-            Top  = screen.Bottom - Height - 16;
+            // Inherit standard 10% overlap layout behaviour
+            WindowHelper.ApplyOverlapPosition(this);
 
             Loaded += (s, e) => { StartPulse(); PlaySound(); };
         }
@@ -86,7 +85,7 @@ namespace ClockAlarmWidget.App
                 if (soundFile == null) return;
 
                 float gain = (float)Math.Clamp(_alarm.Volume, 0.0, 1.0);
-                var reader  = new AudioFileReader(soundFile) { Volume = gain };
+                var reader = new AudioFileReader(soundFile) { Volume = gain };
                 _loopStream = new LoopStream(reader);
 
                 _wasapiOut = new WasapiOut(AudioClientShareMode.Shared, 200);

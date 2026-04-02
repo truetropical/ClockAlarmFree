@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Media;
 using System.Windows;
 
 namespace ClockAlarmWidget.App
@@ -8,12 +7,20 @@ namespace ClockAlarmWidget.App
     public partial class MainWindow
     {
         // ═════════════════════════════════════════════════════════════
-        // Alarm fired
+        // Alarm fired — switch to Clock panel, suspend auto-cycle,
+        //               show "Stop Alarm" menu item
         // ═════════════════════════════════════════════════════════════
         private void OnAlarmFired(object? sender, AlarmFiredEventArgs e)
         {
             if (_snoozeUntil.HasValue && DateTime.Now >= _snoozeUntil.Value)
                 _snoozeUntil = null;
+
+            // Always show the Clock panel (alarm strip lives there)
+            _mode = WidgetMode.Clock;
+            ApplyModeVisibility();
+
+            // Lock the widget on Clock until the alarm is handled
+            SuspendAutoCycleForAlert();
 
             _activePopup?.Close();
             _activePopup = new AlarmPopup(e.Alarm, SnoozeAlarm);
@@ -23,30 +30,43 @@ namespace ClockAlarmWidget.App
                 {
                     _activePopup = null;
                     if (_activePulse == PulseType.Alarm) StopPulse();
+
+                    // Hide "Stop Alarm" once the popup is gone
+                    MenuStopAlarm.Visibility = Visibility.Collapsed;
+                    ResumeAutoCycleAfterAlert();
                 }
             };
             _activePopup.Show();
+
+            // Show "Stop Alarm" while alarm is active
+            MenuStopAlarm.Visibility = Visibility.Visible;
+
             StartPulse(PulseType.Alarm);
             UpdateAlarmDisplay();
         }
 
         // ═════════════════════════════════════════════════════════════
-        // Snooze
+        // Snooze — schedule next fire, hide "Stop Alarm", resume cycle
         // ═════════════════════════════════════════════════════════════
         private void SnoozeAlarm(AlarmModel alarm, int minutes)
         {
             var snoozeTime = DateTime.Now.AddMinutes(minutes);
-            _snoozeUntil   = snoozeTime;
+            _snoozeUntil = snoozeTime;
             if (_activePulse == PulseType.Alarm) StopPulse();
+
             _alarmService.Add(new AlarmModel
             {
-                Label     = StripSnoozeSuffix(alarm.Label),
-                Hour      = snoozeTime.Hour,
-                Minute    = snoozeTime.Minute,
-                Volume    = alarm.Volume,
+                Label = StripSnoozeSuffix(alarm.Label) + " (snooze)",
+                Hour = snoozeTime.Hour,
+                Minute = snoozeTime.Minute,
+                Volume = alarm.Volume,
                 SoundFile = alarm.SoundFile,
+                RepeatMode = AlarmRepeatMode.Once,
                 IsEnabled = true
             });
+
+            MenuStopAlarm.Visibility = Visibility.Collapsed;
+            ResumeAutoCycleAfterAlert();
             UpdateAlarmDisplay();
         }
 
@@ -59,7 +79,7 @@ namespace ClockAlarmWidget.App
         }
 
         // ═════════════════════════════════════════════════════════════
-        // Alarm display (clock face strip)
+        // Alarm display strip (clock face)
         // ═════════════════════════════════════════════════════════════
         internal void UpdateAlarmDisplay()
         {
@@ -96,47 +116,23 @@ namespace ClockAlarmWidget.App
             var enabled = _alarmService.Alarms.Where(a => a.IsEnabled).ToList();
             if (enabled.Count == 0) return null;
 
-            DateTime? soonest = null;
-            foreach (var alarm in enabled)
-            {
-                DateTime candidate;
-                if (alarm.IsOneShot)
-                {
-                    candidate = now.Date.Add(alarm.TimeOfDay);
-                    if (candidate <= now) candidate = candidate.AddDays(1);
-                }
-                else
-                {
-                    candidate = DateTime.MaxValue;
-                    for (int offset = 0; offset < 8; offset++)
-                    {
-                        var day = now.Date.AddDays(offset);
-                        if (!alarm.DaysOfWeek[(int)day.DayOfWeek]) continue;
-                        var t = day.Add(alarm.TimeOfDay);
-                        if (t <= now) continue;
-                        candidate = t;
-                        break;
-                    }
-                    if (candidate == DateTime.MaxValue) continue;
-                }
-                if (soonest == null || candidate < soonest) soonest = candidate;
-            }
-            return soonest;
+            return enabled.Select(a => a.GetNextOccurrence(now))
+                          .Where(dt => dt.HasValue)
+                          .Min();
         }
 
         // ═════════════════════════════════════════════════════════════
-        // Shared date / time format helpers
+        // Shared time / date format helpers
         // ═════════════════════════════════════════════════════════════
         internal string FormatAlarmTime(DateTime dt)
         {
-            var datePart = FormatDateOnly(dt);
             var timePart = _is24Hour ? dt.ToString("HH:mm") : dt.ToString("h:mm tt");
-            return $"{datePart}  {timePart}";
+            return $"{FormatDateOnly(dt)}  {timePart}";
         }
 
         internal string FormatDateOnly(DateTime dt)
         {
-            try   { return dt.ToString(_dateFormat); }
+            try { return dt.ToString(_dateFormat); }
             catch { return dt.ToString("ddd, d MMM yyyy"); }
         }
 
@@ -152,7 +148,7 @@ namespace ClockAlarmWidget.App
         }
 
         // ═════════════════════════════════════════════════════════════
-        // Context menu — Alarms
+        // Context menu
         // ═════════════════════════════════════════════════════════════
         private void MenuManageAlarms_Click(object sender, RoutedEventArgs e)
         {
@@ -163,17 +159,31 @@ namespace ClockAlarmWidget.App
 
         private void MenuStopAlarm_Click(object sender, RoutedEventArgs e)
         {
+            // Dismiss alarm popup if active
             _activePopup?.Close();
             _activePopup = null;
             _snoozeUntil = null;
             if (_activePulse == PulseType.Alarm) StopPulse();
+
+            MenuStopAlarm.Visibility = Visibility.Collapsed;
+
+            // Also dismiss countdown notification if active
+            if (_activeCountdownNotification != null)
+            {
+                DismissCountdownNotification();
+            }
+            else
+            {
+                ResumeAutoCycleAfterAlert();
+            }
+
             UpdateAlarmDisplay();
         }
 
         private void MenuTurnOffAllAlarms_Click(object sender, RoutedEventArgs e)
         {
             _settings.AllAlarmsDisabled = MenuTurnOffAllAlarms.IsChecked;
-            _alarmService.AllDisabled   = MenuTurnOffAllAlarms.IsChecked;
+            _alarmService.AllDisabled = MenuTurnOffAllAlarms.IsChecked;
             UpdateAlarmDisplay();
             SaveSettings();
         }

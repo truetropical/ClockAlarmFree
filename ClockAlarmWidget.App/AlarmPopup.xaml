@@ -44,14 +44,15 @@
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center"
                         Margin="0,0,0,8">
-                <Button Content="Snooze 5"  Width="80" Margin="0,0,6,0" Tag="5"  Click="Snooze_Click"/>
-                <Button Content="Snooze 10" Width="80" Margin="0,0,6,0" Tag="10" Click="Snooze_Click"/>
-                <Button Content="Snooze 15" Width="80"                  Tag="15" Click="Snooze_Click"/>
+                <Button Content="Snooze 5"  Width="80" Margin="0,0,6,0" Tag="5"  Style="{StaticResource ProfessionalButton}" Click="Snooze_Click"/>
+                <Button Content="Snooze 10" Width="80" Margin="0,0,6,0" Tag="10" Style="{StaticResource ProfessionalButton}" Click="Snooze_Click"/>
+                <Button Content="Snooze 15" Width="80"                  Tag="15" Style="{StaticResource ProfessionalButton}" Click="Snooze_Click"/>
             </StackPanel>
 
             <Button Content="Dismiss"
                     Width="100"
                     HorizontalAlignment="Center"
+                    Style="{StaticResource ProfessionalButton}"
                     Click="Dismiss_Click"/>
         </StackPanel>
     </Border>

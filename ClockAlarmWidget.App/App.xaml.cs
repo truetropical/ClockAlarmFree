@@ -7,13 +7,6 @@ namespace ClockAlarmWidget.App
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-
-            _ = LicenceService.CheckLicenceAsync();
-
-            // TODO: REMOVE BEFORE PUBLISHING — enables Pro features for local testing
-#if DEBUG
-            LicenceService.SimulatePro(true);
-#endif
         }
     }
 }

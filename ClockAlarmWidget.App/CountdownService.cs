@@ -14,45 +14,30 @@ namespace ClockAlarmWidget.App
 
     public class CountdownService
     {
-        // ── Free tier limit ───────────────────────────────────────────
         public const int FreeEventLimit = 1;
+        public bool AtFreeLimit() => Events.Count >= FreeEventLimit;
 
-        /// <summary>
-        /// Returns true when the free limit is reached AND the user is not Pro.
-        /// Pro users are never at the limit.
-        /// </summary>
-        public bool AtFreeLimit() => !LicenceService.IsPro && Events.Count >= FreeEventLimit;
-
-        // ── Fired notification ────────────────────────────────────────
         public event EventHandler<CountdownFiredEventArgs>? CountdownFired;
 
-        // ── Storage ───────────────────────────────────────────────────
-        private static readonly string _appDir =
-            Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
+        private static readonly string _appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
+        private static readonly string _path = Path.Combine(_appDir, "countdowns.json");
+        private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
-        private static readonly string _path =
-            Path.Combine(_appDir, "countdowns.json");
-
-        private static readonly JsonSerializerOptions _json =
-            new() { WriteIndented = true };
-
-        // ── State ─────────────────────────────────────────────────────
         public List<CountdownEvent> Events { get; private set; } = new();
-
         private readonly HashSet<Guid> _fired = new();
 
-        // ── Lifecycle ─────────────────────────────────────────────────
         public void Load()
         {
             try
             {
                 if (!File.Exists(_path)) return;
                 var json = File.ReadAllText(_path);
-                Events = JsonSerializer.Deserialize<List<CountdownEvent>>(json, _json)
-                         ?? new List<CountdownEvent>();
+                Events = JsonSerializer.Deserialize<List<CountdownEvent>>(json, _json) ?? new List<CountdownEvent>();
             }
             catch { Events = new List<CountdownEvent>(); }
+
+            foreach (var ev in Events.Where(e => e.IsExpired))
+                _fired.Add(ev.Id);
         }
 
         public void Save()
@@ -67,9 +52,8 @@ namespace ClockAlarmWidget.App
             catch { }
         }
 
-        // ── CRUD ──────────────────────────────────────────────────────
-        public void Add(CountdownEvent ev)    { Events.Add(ev); Save(); }
-        public void Remove(Guid id)           { Events.RemoveAll(e => e.Id == id); _fired.Remove(id); Save(); }
+        public void Add(CountdownEvent ev) { Events.Add(ev); Save(); }
+        public void Remove(Guid id) { Events.RemoveAll(e => e.Id == id); _fired.Remove(id); Save(); }
         public void Update(CountdownEvent ev)
         {
             var idx = Events.FindIndex(e => e.Id == ev.Id);
@@ -78,14 +62,9 @@ namespace ClockAlarmWidget.App
             Save();
         }
 
-        // ── Next upcoming enabled event ───────────────────────────────
         public CountdownEvent? NextEvent() =>
-            Events
-                .Where(e => e.IsEnabled && !e.IsExpired)
-                .OrderBy(e => e.Target)
-                .FirstOrDefault();
+            Events.Where(e => e.IsEnabled && !e.IsExpired).OrderBy(e => e.Target).FirstOrDefault();
 
-        // ── Called every second from MainWindow clock tick ────────────
         public void Tick()
         {
             foreach (var ev in Events.Where(e => e.IsEnabled))
@@ -98,7 +77,6 @@ namespace ClockAlarmWidget.App
             }
         }
 
-        // ── Allow re-arm (e.g. after Stop Notification) ───────────────
         public void AcknowledgeFired(Guid id) => _fired.Add(id);
     }
 }

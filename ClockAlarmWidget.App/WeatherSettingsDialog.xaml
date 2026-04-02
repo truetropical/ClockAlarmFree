@@ -2,44 +2,33 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Weather Settings"
-        Width="460" Height="520"
-        MinHeight="480"
+        Width="420" Height="530"
+        MinWidth="420" MinHeight="530"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize">
+        ResizeMode="CanResize"
+        FontFamily="Segoe UI"
+        Background="{DynamicResource ThemeBackgroundBrush}"
+        Foreground="{DynamicResource ThemeForegroundBrush}">
 
-    <Grid>
+    <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Scrollable content -->
-        <ScrollViewer Grid.Row="0"
-                      VerticalScrollBarVisibility="Auto"
-                      Padding="20,20,20,0">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0" Margin="0,0,0,14">
             <StackPanel>
 
-                <!-- Instructions -->
-                <Border Background="#FFF8E1"
-                        BorderBrush="#FFD54F"
-                        BorderThickness="1"
-                        CornerRadius="4"
-                        Padding="10"
-                        Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="Setup Instructions"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,8"/>
-
-                        <!-- Numbered bullet rows -->
+                <Border CornerRadius="10" Padding="14" Margin="0,0,0,14" BorderBrush="{DynamicResource ThemeBannerBorderBrush}" BorderThickness="1" Background="{DynamicResource ThemeBannerBackgroundBrush}">
+                    <StackPanel TextElement.Foreground="{DynamicResource ThemeBannerForegroundBrush}">
+                        <TextBlock Text="Setup Instructions" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="20"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="1." FontSize="12"/>
-                            <TextBlock Grid.Column="1" Text="Go to weatherapi.com and create a free account"
-                                       FontSize="12" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Column="1" Text="Sign up for a free visualcrossing.com API Key" FontSize="12" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
@@ -47,8 +36,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="2." FontSize="12"/>
-                            <TextBlock Grid.Column="1" Text="Copy your API key from the dashboard"
-                                       FontSize="12" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Column="1" Text="From your account copy &quot;secret key&quot;" FontSize="12" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
@@ -56,8 +44,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="3." FontSize="12"/>
-                            <TextBlock Grid.Column="1" Text="Paste it below and enter your city name"
-                                       FontSize="12" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Column="1" Text="Paste it below and enter your city name" FontSize="12" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
@@ -65,115 +52,58 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="4." FontSize="12"/>
-                            <TextBlock Grid.Column="1" Text="Click Test Connection to verify"
-                                       FontSize="12" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Column="1" Text="Click Test Connection to verify" FontSize="12" TextWrapping="Wrap"/>
                         </Grid>
-
                         <TextBlock FontSize="12">
-                            <Hyperlink NavigateUri="https://www.weatherapi.com/signup.aspx"
-                                       RequestNavigate="Hyperlink_RequestNavigate">
-                                Click here to register at weatherapi.com →
-                            </Hyperlink>
+                            <Hyperlink NavigateUri="https://www.visualcrossing.com/weather-api" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{DynamicResource ThemeBannerForegroundBrush}">Click here to register at Visual Crossing →</Hyperlink>
                         </TextBlock>
                     </StackPanel>
                 </Border>
 
-                <!-- API Key -->
-                <TextBlock Text="API Key"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,4"/>
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <PasswordBox x:Name="ApiKeyBox"
-                                 Grid.Column="0"
-                                 PasswordChanged="ApiKeyBox_PasswordChanged"/>
-                    <Button x:Name="ShowKeyBtn"
-                            Grid.Column="1"
-                            Content="Show"
-                            Width="54"
-                            Margin="6,0,0,0"
-                            Click="ShowKey_Click"/>
-                </Grid>
-                <TextBox x:Name="ApiKeyVisible"
-                         Visibility="Collapsed"
-                         Margin="0,0,0,4"
-                         TextChanged="ApiKeyVisible_TextChanged"/>
-                <TextBlock Text="Your API key from the WeatherAPI.com dashboard"
-                           FontSize="11"
-                           Foreground="Gray"
-                           Margin="0,0,0,16"/>
+                <Border CornerRadius="10" Padding="14" Margin="0,0,0,14" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" Background="{DynamicResource ThemeControlBackgroundBrush}">
+                    <StackPanel>
+                        <TextBlock Text="API Key" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{DynamicResource ThemeForegroundBrush}"/>
 
-                <!-- Location -->
-                <TextBlock Text="Location"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,4"/>
-                <TextBox x:Name="LocationBox"
-                         Margin="0,0,0,4"/>
-                <TextBlock FontSize="11"
-                           Foreground="Gray"
-                           Margin="0,0,0,16">
-                    City name, postcode, or coordinates — e.g.  London  |  SW1A1AA  |  51.5,-0.12
-                </TextBlock>
+                        <!-- Overlaying TextBox and PasswordBox in the exact same Grid Cell prevents UI shifting -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <PasswordBox x:Name="ApiKeyBox" Grid.Column="0" PasswordChanged="ApiKeyBox_PasswordChanged"/>
+                            <TextBox x:Name="ApiKeyVisible" Grid.Column="0" Visibility="Collapsed" TextChanged="ApiKeyVisible_TextChanged"/>
 
-                <!-- Temperature units -->
-                <TextBlock Text="Temperature Units"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,8"/>
-                <StackPanel Orientation="Horizontal"
-                            Margin="0,0,0,16">
-                    <RadioButton x:Name="RadioCelsius"
-                                 Content="Celsius (°C)"
-                                 IsChecked="True"
-                                 Margin="0,0,20,0"/>
-                    <RadioButton x:Name="RadioFahrenheit"
-                                 Content="Fahrenheit (°F)"/>
-                </StackPanel>
+                            <Button x:Name="ShowKeyBtn" Grid.Column="1" Content="Show" Width="60" Margin="6,0,0,0" Style="{StaticResource ProfessionalButton}" Click="ShowKey_Click"/>
+                        </Grid>
 
-                <!-- Status -->
-                <Border x:Name="StatusBorder"
-                        Visibility="Collapsed"
-                        CornerRadius="4"
-                        Padding="10"
-                        Margin="0,0,0,8">
-                    <TextBlock x:Name="StatusLabel"
-                               TextWrapping="Wrap"
-                               FontSize="12"/>
+                        <TextBlock Text="Location" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                        <TextBox x:Name="LocationBox" Margin="0,0,0,4"/>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource ThemeSecondaryTextBrush}" Margin="0,0,0,16">City name, postcode, or coordinates.</TextBlock>
+
+                        <TextBlock Text="Temperature Units" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <RadioButton x:Name="RadioCelsius" Content="Celsius (°C)" IsChecked="True" Margin="0,0,20,0" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                            <RadioButton x:Name="RadioFahrenheit" Content="Fahrenheit (°F)" Foreground="{DynamicResource ThemeForegroundBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
                 </Border>
 
+                <Border x:Name="StatusBorder" Visibility="Collapsed" CornerRadius="10" Padding="14" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1">
+                    <TextBlock x:Name="StatusLabel" TextWrapping="Wrap" FontSize="12"/>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Fixed bottom button bar -->
-        <Border Grid.Row="1"
-                BorderBrush="#DDDDDD"
-                BorderThickness="0,1,0,0"
-                Padding="20,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <Button Grid.Column="0"
-                        Content="Test Connection"
-                        Width="140"
-                        HorizontalAlignment="Left"
-                        Click="TestConnection_Click"/>
-
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal">
-                    <Button Content="Save"
-                            Width="80"
-                            Margin="0,0,8,0"
-                            Click="Save_Click"/>
-                    <Button Content="Cancel"
-                            Width="80"
-                            Click="Cancel_Click"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Content="Test Connection" Width="140" Style="{StaticResource ProfessionalButton}" HorizontalAlignment="Left" Click="TestConnection_Click"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="Cancel" Width="80" Margin="0,0,8,0" Style="{StaticResource ProfessionalButton}" Click="Cancel_Click"/>
+                <Button Content="Save" Width="80" Style="{StaticResource ProfessionalButton}" Click="Save_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

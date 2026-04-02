@@ -15,39 +15,21 @@ namespace ClockAlarmWidget.App
 
     public class AlarmService
     {
-        // ── Free tier limit ───────────────────────────────────────────
         public const int FreeAlarmLimit = 10;
-
-        /// <summary>
-        /// Returns true when the free limit is reached AND the user is not Pro.
-        /// Pro users are never at the limit.
-        /// </summary>
-        public bool AtFreeLimit() => !LicenceService.IsPro && Alarms.Count >= FreeAlarmLimit;
-
-        // ── Holiday / global disable ──────────────────────────────────
+        public bool AtFreeLimit() => Alarms.Count >= FreeAlarmLimit;
         public bool AllDisabled { get; set; } = false;
 
-        // ── Storage ───────────────────────────────────────────────────
-        private static readonly string _appDir =
-            Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
-
-        private static readonly string _alarmsPath =
-            Path.Combine(_appDir, "alarms.json");
-
+        private static readonly string _appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
+        private static readonly string _alarmsPath = Path.Combine(_appDir, "alarms.json");
         private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
-        // ── State ─────────────────────────────────────────────────────
         public List<AlarmModel> Alarms { get; private set; } = new();
-
         private readonly HashSet<Guid> _firedThisMinute = new();
         private int _lastCheckedMinute = -1;
-
         private DispatcherTimer? _timer;
 
         public event EventHandler<AlarmFiredEventArgs>? AlarmFired;
 
-        // ── Lifecycle ─────────────────────────────────────────────────
         public void Start()
         {
             Load();
@@ -58,11 +40,9 @@ namespace ClockAlarmWidget.App
 
         public void Stop() => _timer?.Stop();
 
-        // ── Tick ──────────────────────────────────────────────────────
         private void Tick(object? sender, EventArgs e)
         {
             if (AllDisabled) return;
-
             var now = DateTime.Now;
             int currentMinute = now.Hour * 60 + now.Minute;
 
@@ -76,12 +56,7 @@ namespace ClockAlarmWidget.App
             {
                 if (_firedThisMinute.Contains(alarm.Id)) continue;
                 if (alarm.Hour != now.Hour || alarm.Minute != now.Minute) continue;
-
-                if (!alarm.IsOneShot)
-                {
-                    int dow = (int)now.DayOfWeek;
-                    if (!alarm.DaysOfWeek[dow]) continue;
-                }
+                if (!alarm.IsFiringToday(now.Date)) continue;
 
                 _firedThisMinute.Add(alarm.Id);
                 AlarmFired?.Invoke(this, new AlarmFiredEventArgs(alarm));
@@ -94,9 +69,8 @@ namespace ClockAlarmWidget.App
             }
         }
 
-        // ── CRUD ──────────────────────────────────────────────────────
-        public void Add(AlarmModel alarm)    { Alarms.Add(alarm); Save(); }
-        public void Remove(Guid id)          { Alarms.RemoveAll(a => a.Id == id); Save(); }
+        public void Add(AlarmModel alarm) { Alarms.Add(alarm); Save(); }
+        public void Remove(Guid id) { Alarms.RemoveAll(a => a.Id == id); Save(); }
         public void Update(AlarmModel alarm)
         {
             var idx = Alarms.FindIndex(a => a.Id == alarm.Id);
@@ -104,15 +78,13 @@ namespace ClockAlarmWidget.App
             Save();
         }
 
-        // ── Persistence ───────────────────────────────────────────────
         public void Load()
         {
             try
             {
                 if (!File.Exists(_alarmsPath)) return;
                 var json = File.ReadAllText(_alarmsPath);
-                Alarms = JsonSerializer.Deserialize<List<AlarmModel>>(json, _json)
-                         ?? new List<AlarmModel>();
+                Alarms = JsonSerializer.Deserialize<List<AlarmModel>>(json, _json) ?? new List<AlarmModel>();
             }
             catch { Alarms = new List<AlarmModel>(); }
         }
@@ -127,16 +99,6 @@ namespace ClockAlarmWidget.App
                 File.Move(tmp, _alarmsPath, overwrite: true);
             }
             catch { }
-        }
-
-        // ── Summary text for main widget ──────────────────────────────
-        public string GetSummaryText()
-        {
-            var enabled = Alarms.Where(a => a.IsEnabled).OrderBy(a => a.TimeOfDay).ToList();
-            if (enabled.Count == 0) return "No alarms set";
-            if (enabled.Count == 1)
-                return $"⏰  {enabled[0].Hour:D2}:{enabled[0].Minute:D2}  {enabled[0].Label}";
-            return $"⏰  {enabled[0].Hour:D2}:{enabled[0].Minute:D2}  +{enabled.Count - 1} more";
         }
     }
 }

@@ -9,16 +9,18 @@ namespace ClockAlarmWidget.App
         public InstructionsDialog()
         {
             InitializeComponent();
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            var s = SettingsService.Load();
+            Topmost = s.AlwaysOnTop;
+            WindowHelper.ApplyOverlapPosition(this);
         }
 
         private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
         {
-            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
-                { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
             e.Handled = true;
         }
 
-        private void Close_Click(object sender, RoutedEventArgs e)
-            => Close();
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
 }

@@ -6,9 +6,6 @@ namespace ClockAlarmWidget.App
 {
     public partial class MainWindow
     {
-        // ═════════════════════════════════════════════════════════════
-        // Weather — timer & fetch
-        // ═════════════════════════════════════════════════════════════
         internal void StartWeatherTimer()
         {
             _weatherTimer?.Stop();
@@ -30,28 +27,25 @@ namespace ClockAlarmWidget.App
             if (_mode == WidgetMode.Weather) UpdateWeatherDisplay();
         }
 
-        // ═════════════════════════════════════════════════════════════
-        // Weather — display
-        // ═════════════════════════════════════════════════════════════
         internal void UpdateWeatherDisplay()
         {
-            var data     = _weatherService.Cached;
+            var data = _weatherService.Cached;
             bool celsius = _settings.WeatherUseCelsius;
 
             if (data == null)
             {
-                WeatherCurrentLine.Text  = "Weather unavailable";
-                WeatherSubLine.Text      = "Configure in Weather Settings";
+                WeatherCurrentLine.Text = "Weather unavailable";
+                WeatherSubLine.Text = "Configure in Weather Settings";
                 WeatherForecastLine.Text = "";
-                WeatherStaleLine.Text    = "";
+                WeatherStaleLine.Text = "";
                 return;
             }
 
-            var cur   = data.Current;
+            var cur = data.Current;
             var emoji = WeatherService.ConditionEmoji(cur.Condition);
-            var temp  = celsius ? $"{cur.TempC:F0}°C" : $"{cur.TempF:F0}°F";
+            var temp = celsius ? $"{cur.TempC:F0}°C" : $"{cur.TempF:F0}°F";
             var feels = celsius ? $"{cur.FeelsLikeC:F0}°C" : $"{cur.FeelsLikeF:F0}°F";
-            var wind  = celsius ? $"{cur.WindKph:F0} km/h" : $"{cur.WindMph:F0} mph";
+            var wind = celsius ? $"{cur.WindKph:F0} km/h" : $"{cur.WindMph:F0} mph";
 
             WeatherCurrentLine.Text =
                 $"{data.CityName}  {emoji}  {temp}  {cur.Condition}";
@@ -60,8 +54,8 @@ namespace ClockAlarmWidget.App
 
             var parts = data.Forecast.Select(d =>
             {
-                var hi   = celsius ? $"{d.MaxC:F0}" : $"{d.MaxF:F0}";
-                var lo   = celsius ? $"{d.MinC:F0}" : $"{d.MinF:F0}";
+                var hi = celsius ? $"{d.MaxC:F0}" : $"{d.MaxF:F0}";
+                var lo = celsius ? $"{d.MinC:F0}" : $"{d.MinF:F0}";
                 var rain = d.ChanceOfRain > 0 ? $" {d.ChanceOfRain}%" : "";
                 return $"{d.Date} {lo}/{hi}° {WeatherService.ConditionEmoji(d.Condition)}{rain}";
             });
@@ -81,9 +75,6 @@ namespace ClockAlarmWidget.App
                     : $"Last updated {data.LastUpdated:HH:mm}";
         }
 
-        // ═════════════════════════════════════════════════════════════
-        // Context menu — Weather Settings
-        // ═════════════════════════════════════════════════════════════
         private void MenuWeatherSettings_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new WeatherSettingsDialog(
@@ -95,10 +86,10 @@ namespace ClockAlarmWidget.App
 
             if (dlg.ShowDialog() == true)
             {
-                _settings.WeatherApiKey     = dlg.ResultApiKey;
-                _settings.WeatherLocation   = dlg.ResultLocation;
+                _settings.WeatherApiKey = dlg.ResultApiKey;
+                _settings.WeatherLocation = dlg.ResultLocation;
                 _settings.WeatherUseCelsius = dlg.ResultUseCelsius;
-                _settings.WeatherEnabled    =
+                _settings.WeatherEnabled =
                     !string.IsNullOrWhiteSpace(dlg.ResultApiKey) &&
                     !string.IsNullOrWhiteSpace(dlg.ResultLocation);
 
