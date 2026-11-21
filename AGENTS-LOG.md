@@ -17,3 +17,9 @@
 - 2026-11-21 | Codex | T-003 | DONE-REPORTED; changed only Donate and License URLs in README.md; verified two replacements.
 
 - 2026-11-21 | Lead 1 | T-003 | Verified README.md diff and SHA-256 (fc41de85fad6781de53378b6b9df96091733e93286f7b8a44df3cd209791d6f5); marked VERIFIED.
+
+- 2026-11-21 | Lead 1 | T-004 | Added T-004 (OPEN) in D:\Dev\ClockAlarmFree(git) to copy non-Weather screenshots to preview\ and add a Preview section to README.md.
+- 2026-11-21 | Scout | [T-004] | Handoff to Codex (6 Luna Medium, Level 2) for copying screenshots and editing README.md.
+- 2026-11-21 | Codex | T-004 | DONE-REPORTED; copied 9 approved screenshots and added README Preview captions; all 9 references exist; SHA256 c602d38b072f3e7aa79c9091f4b1ac60d535b50230520ca7c0becffb2607caf7.
+
+- 2026-11-21 | Lead 1 | T-004 | Verified 9 non-Weather screenshots in preview\, README.md Preview section, and SHA-256 (c602d38b072f3e7aa79c9091f4b1ac60d535b50230520ca7c0becffb2607caf7); marked VERIFIED.

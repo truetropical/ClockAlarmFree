@@ -43,3 +43,41 @@ Built with performance in mind: **100% local. No ads. No telemetry. Fully native
 
 ---
 *Developed by Mutant Wizard.*
+
+## Preview
+
+### Alarm Builder
+
+![Alarm Builder](preview/clockalarm1-alarm-builder.png)
+
+### Alarm Ringing
+
+![Alarm Ringing](preview/clockalarm2-alarm-ringing.png)
+
+### Alarms Panel
+
+![Alarms Panel](preview/clockalarm3-alarms-panel.png)
+
+### Context Menu
+
+![Context Menu](preview/clockalarm4-context-menu.png)
+
+### Dark Opaque
+
+![Dark Opaque](preview/clockalarm5-dark-opaque.png)
+
+### Tiny With Tips
+
+![Tiny With Tips](preview/clockalarm7-tiny-with-tips.png)
+
+### Event In Light Opaque
+
+![Event In Light Opaque](preview/clockalarm8-event-in-light-opaque.png)
+
+### Light Transparency
+
+![Light Transparency](preview/clockalarm9-light-transparency.png)
+
+### Worldclock Settings
+
+![Worldclock Settings](preview/clockalarm10-worldclock-settings.png)
