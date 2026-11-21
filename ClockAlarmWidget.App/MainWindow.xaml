@@ -11,141 +11,305 @@
         Background="Transparent"
         ResizeMode="CanResize"
         Topmost="False"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False"
+        Icon="pack://application:,,,/storeassets/clock.ico">
+
+    <Window.Resources>
+        <!-- Exact Native Win32 Dark Mode Menu Colors -->
+        <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#2B2B2B"/>
+        <SolidColorBrush x:Key="MenuBorderBrush" Color="#4A4A4A"/>
+        <SolidColorBrush x:Key="MenuHighlightBrush" Color="#414141"/>
+        <SolidColorBrush x:Key="MenuTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="MenuTextSecondaryBrush" Color="#AAAAAA"/>
+        <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#4A4A4A"/>
+
+        <!-- Dark ScrollBar Style -->
+        <Style x:Key="DarkScrollBarStyle" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Background" Value="#2B2B2B"/>
+            <Setter Property="Foreground" Value="#555555"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="true">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{TemplateBinding Foreground}" CornerRadius="4" Margin="2,0"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkScrollViewerStyle" TargetType="{x:Type ScrollViewer}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollContentPresenter Grid.Column="0"/>
+                            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" Style="{StaticResource DarkScrollBarStyle}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Explicit SysBar MenuItem Style (Exactly 24px height, Win32 Flat Highlight) -->
+        <Style x:Key="SysBarMenuItemStyle" TargetType="{x:Type MenuItem}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Foreground" Value="{StaticResource MenuTextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <!-- Win32 menus use flat rectangular highlights (CornerRadius 0, Margin 0) -->
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" CornerRadius="0" Margin="0">
+                            <Grid Height="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" SharedSizeGroup="IconCol"/>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutCol"/>
+                                    <ColumnDefinition Width="24" SharedSizeGroup="ArrowCol"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Column 0: Icon or Checkmark -->
+                                <Grid Grid.Column="0">
+                                    <ContentPresenter x:Name="Icon" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <Path x:Name="CheckMark" Visibility="Hidden" Data="M 3,6 L 6,9 L 11,3" Stroke="{StaticResource MenuTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Column 1: Header Text -->
+                                <ContentPresenter x:Name="HeaderHost" Grid.Column="1" ContentSource="Header" Margin="4,0,16,0" RecognizesAccessKey="True" VerticalAlignment="Center" TextElement.Foreground="{StaticResource MenuTextBrush}"/>
+
+                                <!-- Column 2: Shortcut Text -->
+                                <TextBlock x:Name="InputGestureText" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="16,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource MenuTextSecondaryBrush}"/>
+
+                                <!-- Column 3: Submenu Arrow -->
+                                <Path x:Name="RightArrow" Grid.Column="3" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{StaticResource MenuTextSecondaryBrush}" Data="M 0,0 L 4,4 L 0,8 Z" Visibility="Collapsed"/>
+
+                                <!-- Submenu Popup -->
+                                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" Focusable="False" PopupAnimation="Fade" VerticalOffset="-3">
+                                    <Popup.IsOpen>
+                                        <Binding Path="IsSubmenuOpen" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    </Popup.IsOpen>
+                                    <Border Background="{StaticResource MenuBackgroundBrush}" BorderBrush="{StaticResource MenuBorderBrush}" BorderThickness="1" Padding="2" Margin="0,0,8,8">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="Black" BlurRadius="6" Opacity="0.5" ShadowDepth="3" Direction="315"/>
+                                        </Border.Effect>
+                                        <ScrollViewer Style="{StaticResource DarkScrollViewerStyle}" MaxHeight="400">
+                                            <Grid RenderOptions.ClearTypeHint="Enabled">
+                                                <ItemsPresenter KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
+                                            </Grid>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource MenuHighlightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                            <Trigger Property="Role" Value="SubmenuHeader">
+                                <Setter TargetName="RightArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Explicit SysBar Separator Style -->
+        <Style x:Key="SysBarSeparatorStyle" TargetType="{x:Type Separator}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="0,3,0,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Separator}">
+                        <Border BorderBrush="{StaticResource MenuSeparatorBrush}" BorderThickness="0,1,0,0"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Explicit SysBar ContextMenu Style (12px matches native 9pt font) -->
+        <Style x:Key="SysBarContextMenuStyle" TargetType="{x:Type ContextMenu}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ContextMenu}">
+                        <Border Background="{StaticResource MenuBackgroundBrush}" BorderBrush="{StaticResource MenuBorderBrush}" BorderThickness="1" Padding="2" Margin="0,0,8,8">
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="6" Opacity="0.5" ShadowDepth="3" Direction="315"/>
+                            </Border.Effect>
+                            <ScrollViewer Style="{StaticResource DarkScrollViewerStyle}" MaxHeight="400">
+                                <Grid RenderOptions.ClearTypeHint="Enabled">
+                                    <ItemsPresenter KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
+                                </Grid>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
 
     <Window.ContextMenu>
-        <ContextMenu x:Name="MainContextMenu">
+        <ContextMenu x:Name="MainContextMenu" Style="{StaticResource SysBarContextMenuStyle}">
 
-            <!-- ── Alarms & Events ── -->
-            <MenuItem Header="Alarm Builder"           Click="MenuManageAlarms_Click"/>
-            <MenuItem Header="Countdown Event Builder" Click="MenuCountdownEvents_Click"/>
-            <MenuItem x:Name="MenuStopAlarm"
-                      Header="Stop Alarm"
-                      Visibility="Collapsed"
-                      Click="MenuStopAlarm_Click"/>
-            <MenuItem x:Name="MenuStopCountdown"
-                      Header="Stop Countdown Notification"
-                      Visibility="Collapsed"
-                      Click="MenuStopCountdown_Click"/>
-            <Separator/>
+            <!-- ── Root Items ── -->
+            <MenuItem Header="Alarm Builder" Click="MenuManageAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+            <MenuItem Header="Countdown Event Builder" Click="MenuCountdownEvents_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
 
-            <!-- ── Settings submenu ── -->
-            <MenuItem Header="Settings">
+            <MenuItem x:Name="MenuStopAlarm" Header="Stop Alarm" Visibility="Collapsed" Click="MenuStopAlarm_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+            <MenuItem x:Name="MenuStopCountdown" Header="Stop Countdown Notification" Visibility="Collapsed" Click="MenuStopCountdown_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
 
-                <MenuItem x:Name="MenuAlwaysOnTop"
-                          Header="Always on Top"
-                          IsCheckable="True" IsChecked="False"
-                          Click="MenuAlwaysOnTop_Click"/>
-                <MenuItem x:Name="MenuStartWithWindows"
-                          Header="Start with Windows"
-                          IsCheckable="True" IsChecked="False"
-                          Click="MenuStartWithWindows_Click"/>
-                <MenuItem x:Name="MenuTurnOffAllAlarms"
-                          Header="All Alarms Holiday Off"
-                          IsCheckable="True" IsChecked="False"
-                          Click="MenuTurnOffAllAlarms_Click"/>
+            <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
-                <Separator/>
+            <!-- ── Settings Submenu ── -->
+            <MenuItem Header="Settings" Style="{StaticResource SysBarMenuItemStyle}">
+                <MenuItem.Icon>
+                    <Image Source="pack://application:,,,/storeassets/settings.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </MenuItem.Icon>
 
-                <MenuItem Header="Weather Forecast"     Click="MenuWeatherSettings_Click"/>
-                <MenuItem Header="World Clock"          Click="MenuWorldClockSettings_Click"/>
+                <MenuItem x:Name="MenuAlwaysOnTop" Header="Always on Top" IsCheckable="True" IsChecked="False" Click="MenuAlwaysOnTop_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                <MenuItem x:Name="MenuStartWithWindows" Header="Start with Windows" IsCheckable="True" IsChecked="False" Click="MenuStartWithWindows_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                <MenuItem x:Name="MenuTurnOffAllAlarms" Header="All Alarms Holiday Off" IsCheckable="True" IsChecked="False" Click="MenuTurnOffAllAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
 
-                <Separator/>
+                <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
-                <MenuItem Header="Widget Cycle Interval">
-                    <MenuItem x:Name="MenuAutoCycleOff"
-                              Header="Off"
-                              IsCheckable="True" IsChecked="True"
-                              Click="MenuAutoCycleOff_Click"/>
-                    <MenuItem x:Name="MenuAutoCycle5Min"
-                              Header="5 Minutes"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuAutoCycle5Min_Click"/>
+                <MenuItem Header="Weather Forecast" Click="MenuWeatherSettings_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                <MenuItem Header="World Clock" Click="MenuWorldClockSettings_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+
+                <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
+
+                <MenuItem Header="Widget Cycle Interval" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem x:Name="MenuAutoCycleOff" Header="Off" IsCheckable="True" IsChecked="True" Click="MenuAutoCycleOff_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuAutoCycle5Min" Header="5 Minutes" IsCheckable="True" IsChecked="False" Click="MenuAutoCycle5Min_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                 </MenuItem>
 
-                <MenuItem Header="Clock Format">
-                    <MenuItem x:Name="Menu24Hour"
-                              Header="24 Hour"
-                              IsCheckable="True" IsChecked="True"
-                              Click="Menu24Hour_Click"/>
-                    <MenuItem x:Name="Menu12Hour"
-                              Header="12 Hour"
-                              IsCheckable="True" IsChecked="False"
-                              Click="Menu12Hour_Click"/>
-                    <Separator/>
-                    <MenuItem x:Name="MenuDateLong"
-                              Header="Wednesday, 11 March 2026"
-                              IsCheckable="True" IsChecked="True"
-                              Click="MenuDateLong_Click"/>
-                    <MenuItem x:Name="MenuDateShort"
-                              Header="Wed, 11 Mar 2026"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuDateShort_Click"/>
-                    <MenuItem x:Name="MenuDateLongUS"
-                              Header="Wednesday, March 11, 2026"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuDateLongUS_Click"/>
-                    <MenuItem x:Name="MenuDateShortUS"
-                              Header="Wed, Mar 11, 2026"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuDateShortUS_Click"/>
+                <MenuItem Header="Clock Format" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem x:Name="Menu24Hour" Header="24 Hour" IsCheckable="True" IsChecked="True" Click="Menu24Hour_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="Menu12Hour" Header="12 Hour" IsCheckable="True" IsChecked="False" Click="Menu12Hour_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
+                    <MenuItem x:Name="MenuDateLong" Header="Wednesday, 11 March 2026" IsCheckable="True" IsChecked="True" Click="MenuDateLong_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuDateShort" Header="Wed, 11 Mar 2026" IsCheckable="True" IsChecked="False" Click="MenuDateShort_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuDateLongUS" Header="Wednesday, March 11, 2026" IsCheckable="True" IsChecked="False" Click="MenuDateLongUS_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuDateShortUS" Header="Wed, Mar 11, 2026" IsCheckable="True" IsChecked="False" Click="MenuDateShortUS_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                 </MenuItem>
 
-                <MenuItem Header="Display Format">
-                    <MenuItem x:Name="MenuThemeDark"
-                              Header="Dark"
-                              IsCheckable="True" IsChecked="True"
-                              Click="MenuThemeDark_Click"/>
-                    <MenuItem x:Name="MenuThemeLight"
-                              Header="Light"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuThemeLight_Click"/>
-                    <MenuItem x:Name="MenuThemeSystem"
-                              Header="System"
-                              IsCheckable="True" IsChecked="False"
-                              Click="MenuThemeSystem_Click"/>
-                    <Separator/>
-                    <MenuItem Header="Background Opacity" StaysOpenOnClick="True">
-                        <Slider x:Name="BgOpacitySlider"
-                                Minimum="10" Maximum="100" Value="90"
-                                Width="160" Margin="4"
-                                ValueChanged="BgOpacitySlider_ValueChanged"/>
+                <MenuItem Header="Display Format" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem x:Name="MenuThemeDark" Header="Dark" IsCheckable="True" IsChecked="True" Click="MenuThemeDark_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuThemeLight" Header="Light" IsCheckable="True" IsChecked="False" Click="MenuThemeLight_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <MenuItem x:Name="MenuThemeSystem" Header="System" IsCheckable="True" IsChecked="False" Click="MenuThemeSystem_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                    <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
+                    <MenuItem Header="Background Opacity" StaysOpenOnClick="True" Style="{StaticResource SysBarMenuItemStyle}">
+                        <Slider x:Name="BgOpacitySlider" Minimum="10" Maximum="100" Value="90" Width="160" Margin="4" ValueChanged="BgOpacitySlider_ValueChanged"/>
                     </MenuItem>
-                    <MenuItem Header="Text Opacity" StaysOpenOnClick="True">
-                        <Slider x:Name="TextOpacitySlider"
-                                Minimum="30" Maximum="100" Value="100"
-                                Width="160" Margin="4"
-                                ValueChanged="TextOpacitySlider_ValueChanged"/>
+                    <MenuItem Header="Text Opacity" StaysOpenOnClick="True" Style="{StaticResource SysBarMenuItemStyle}">
+                        <Slider x:Name="TextOpacitySlider" Minimum="30" Maximum="100" Value="100" Width="160" Margin="4" ValueChanged="TextOpacitySlider_ValueChanged"/>
                     </MenuItem>
                 </MenuItem>
-
             </MenuItem>
 
-            <!-- ── Expandable Help Menu ── -->
-            <MenuItem Header="Help">
-                <MenuItem Header="About &amp; Attributions" Click="MenuAbout_Click"/>
-                <MenuItem Header="Quick Tips"               Click="MenuTips_Click"/>
-                <Separator/>
-                <MenuItem Header="License"                  Click="MenuLicense_Click"/>
-                <MenuItem Header="User Guide"               Click="MenuUserGuide_Click"/>
-                <MenuItem Header="Tech Support"             Click="MenuTechSupport_Click"/>
-                <MenuItem Header="Donate"                   Click="MenuDonate_Click"/>
+            <!-- ── Help Submenu (Order and PNG Icons strictly matched to SysBar) ── -->
+            <MenuItem Header="Help" Style="{StaticResource SysBarMenuItemStyle}">
+                <MenuItem.Icon>
+                    <Image Source="pack://application:,,,/storeassets/help.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </MenuItem.Icon>
+
+                <MenuItem Header="User Guide" Click="MenuUserGuide_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/userguide.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Quick Tips" Click="MenuTips_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/userguide.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Tech Support" Click="MenuTechSupport_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/support.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="About" Click="MenuAbout_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/about.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="License" Click="MenuLicense_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/license.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
+
+                <MenuItem x:Name="MenuGetPro" Header="Go Pro" Click="MenuGetPro_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/gopro.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Explore More Apps" Click="MenuExploreApps_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/moreapps.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
+
+                <MenuItem Header="Support the Project" Click="MenuDonate_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <Image Source="pack://application:,,,/storeassets/donate.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </MenuItem.Icon>
+                </MenuItem>
             </MenuItem>
 
-            <Separator/>
+            <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
-            <MenuItem x:Name="MenuGetPro"
-                      Header="Pro Version"
-                      FontWeight="SemiBold"
-                      Click="MenuGetPro_Click"/>
-
-            <Separator/>
-
-            <MenuItem Header="Exit"                     Click="MenuExit_Click"/>
+            <MenuItem Header="Exit" Click="MenuExit_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                <MenuItem.Icon>
+                    <Image Source="pack://application:,,,/storeassets/exit.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </MenuItem.Icon>
+            </MenuItem>
 
         </ContextMenu>
     </Window.ContextMenu>
 
+    <!-- UI Background and Logic mapping remains identical -->
     <Border x:Name="WidgetBorder"
             Background="#E61e1e1e"
             CornerRadius="12"
@@ -154,7 +318,6 @@
 
         <Grid>
             <Viewbox Stretch="Uniform">
-                <!-- Restructured resolution for tighter height matching and larger proportional fonts -->
                 <Grid Width="600" Height="150">
 
                     <!-- ── Clock mode ── -->

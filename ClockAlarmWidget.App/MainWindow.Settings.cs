@@ -113,7 +113,7 @@ namespace ClockAlarmWidget.App
         private void MenuAbout_Click(object sender, RoutedEventArgs e) => new AboutDialog { Owner = this }.ShowDialog();
         private void MenuTips_Click(object sender, RoutedEventArgs e) => new InstructionsDialog { Owner = this }.ShowDialog();
         private void MenuLicense_Click(object sender, RoutedEventArgs e) => OpenUrl("https://mrwizard2u.github.io/license.html");
-        private void MenuUserGuide_Click(object sender, RoutedEventArgs e) => OpenUrl("https://mrwizard2u.github.io/clockalarm-guide.html");
+        private void MenuUserGuide_Click(object sender, RoutedEventArgs e) => OpenUrl("https://mrwizard2u.github.io/clockalarm/clockalarm-guide.html");
         private void MenuTechSupport_Click(object sender, RoutedEventArgs e) => OpenUrl("https://mrwizard2u.github.io/tech-support.html");
         private void MenuDonate_Click(object sender, RoutedEventArgs e) => OpenUrl("https://mrwizard2u.github.io/donate.html");
 

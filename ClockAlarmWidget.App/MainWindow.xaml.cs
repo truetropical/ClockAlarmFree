@@ -23,6 +23,9 @@ namespace ClockAlarmWidget.App
         internal const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
         internal const string AppName = "ClockAlarmWidget";
 
+        // ── System Tray ───────────────────────────────────────────────
+        private System.Windows.Forms.NotifyIcon? _trayIcon;
+
         // ── Aspect ratio ──────────────────────────────────────────────
         internal const double AspectRatio = 4.0;
         private bool _isResizing = false;
@@ -84,6 +87,20 @@ namespace ClockAlarmWidget.App
         public MainWindow()
         {
             InitializeComponent();
+
+            // ── Initialize System Tray Icon ──
+            var iconStream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/storeassets/clock.ico"))?.Stream;
+            if (iconStream != null)
+            {
+                _trayIcon = new System.Windows.Forms.NotifyIcon
+                {
+                    Icon = new System.Drawing.Icon(iconStream),
+                    Text = "Clock Alarm Widget",
+                    Visible = true
+                };
+                _trayIcon.MouseClick += TrayIcon_MouseClick;
+            }
+
             LoadSettings();
             BuildPulseAnimations();
             StartClock();
@@ -113,7 +130,41 @@ namespace ClockAlarmWidget.App
                 SaveSettings();
                 _alarmService.Stop();
                 StopAutoCycle();
+
+                // Ensure tray icon is removed on exit
+                if (_trayIcon != null)
+                {
+                    _trayIcon.Visible = false;
+                    _trayIcon.Dispose();
+                }
             };
+        }
+
+        // ═════════════════════════════════════════════════════════════
+        // System Tray Interactions
+        // ═════════════════════════════════════════════════════════════
+        private void TrayIcon_MouseClick(object? sender, System.Windows.Forms.MouseEventArgs e)
+        {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left)
+            {
+                // Left-click toggles widget visibility
+                if (this.Visibility == Visibility.Visible)
+                {
+                    this.Visibility = Visibility.Hidden;
+                }
+                else
+                {
+                    this.Visibility = Visibility.Visible;
+                    this.Activate(); // Bring to front
+                }
+            }
+            else if (e.Button == System.Windows.Forms.MouseButtons.Right)
+            {
+                // Right-click opens the WPF Context Menu at the cursor
+                this.Activate();
+                MainContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+                MainContextMenu.IsOpen = true;
+            }
         }
 
         private void MenuGetPro_Click(object sender, RoutedEventArgs e)
@@ -195,7 +246,23 @@ namespace ClockAlarmWidget.App
             SendMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_SIZE_BOTTOM_RIGHT, IntPtr.Zero);
         }
 
+        private void MenuExploreApps_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "https://mrwizard2u.github.io/",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show("Could not open the link: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void MenuExit_Click(object sender, RoutedEventArgs e)
-            => Application.Current.Shutdown();
+            => System.Windows.Application.Current.Shutdown();
     }
 }
