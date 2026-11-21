@@ -11,3 +11,9 @@
 - 2026-11-21 | Codex | T-002 | IN PROGRESS; matched reference menu resources and glyphs; Release build 0 warnings/errors; published and recreated ZIP. ZIP inspection prohibited by prompt; Owner clarification needed.
 - 2026-11-21 | Codex | T-002 | DONE-REPORTED; ZIP verified: 488 entries, 70893757 bytes, app exe present, no nested ZIPs, CRC passed. UI runtime untested; next: Lead review.
 - 2026-11-21 | Lead 1 | T-002 | Verified SysBarContextMenuStyle, SysBarMenuItemStyle, and Segoe Fluent Icons in MainWindow.xaml plus publish\ClockAlarmFree_v1.2.2.zip (70,893,757 bytes; Release build 0 errors/0 warnings reported by Codex); marked VERIFIED.
+
+- 2026-11-21 | Lead 1 | T-003 | Added T-003 (OPEN) in D:\Dev\ClockAlarmFree(git) to update Donate and License links in README.md from mrwizard2u.github.io to truetropical.github.io.
+- 2026-11-21 | Scout | [T-003] | Handoff to Codex (6 Luna Medium, Level 2) for editing README.md Donate/License links.
+- 2026-11-21 | Codex | T-003 | DONE-REPORTED; changed only Donate and License URLs in README.md; verified two replacements.
+
+- 2026-11-21 | Lead 1 | T-003 | Verified README.md diff and SHA-256 (fc41de85fad6781de53378b6b9df96091733e93286f7b8a44df3cd209791d6f5); marked VERIFIED.

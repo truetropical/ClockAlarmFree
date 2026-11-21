@@ -33,8 +33,8 @@ Built with performance in mind: **100% local. No ads. No telemetry. Fully native
 
 *   **User Guide:**[https://truetropical.github.io/clockalarm/clockalarm-guide.html](https://truetropical.github.io/clockalarm/clockalarm-guide.html)
 *   **Tech Support:**[https://truetropical.github.io/clockalarm/clockalarm-guide.html](https://truetropical.github.io/clockalarm/clockalarm-guide.html)
-*   **Donate:** [Donate](https://mrwizard2u.github.io/donate.html)
-*   **License:** [License](https://mrwizard2u.github.io/license.html)
+*   **Donate:** [Donate](https://truetropical.github.io/donate.html)
+*   **License:** [License](https://truetropical.github.io/license.html)
 
 ## 🏆 Attributions
 
