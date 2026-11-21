@@ -32,10 +32,6 @@ namespace ClockAlarmWidget.App
         public double BgOpacity { get; set; } = 0.90;
         public double TextOpacity { get; set; } = 1.0;
 
-        public bool WeatherEnabled { get; set; } = false;
-        public string WeatherApiKey { get; set; } = "";
-        public string WeatherLocation { get; set; } = "";
-        public bool WeatherUseCelsius { get; set; } = true;
 
         public bool WorldClockEnabled { get; set; } = false;
         public string HomeCity { get; set; } = "";
@@ -48,7 +44,6 @@ namespace ClockAlarmWidget.App
         // Individual Window Always-On-Top Settings
         public bool AlarmManagerAlwaysOnTop { get; set; } = true;
         public bool CountdownManagerAlwaysOnTop { get; set; } = true;
-        public bool WeatherSettingsAlwaysOnTop { get; set; } = true;
         public bool WorldClockSettingsAlwaysOnTop { get; set; } = true;
     }
 

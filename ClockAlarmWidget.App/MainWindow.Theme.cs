@@ -59,10 +59,6 @@ namespace ClockAlarmWidget.App
             AlarmDisplay.Foreground = new SolidColorBrush(Color.FromArgb(dA, _dimColor.R, _dimColor.G, _dimColor.B));
             ResizeHandle.Foreground = new SolidColorBrush(Color.FromArgb(dA, _dimColor.R, _dimColor.G, _dimColor.B));
 
-            WeatherCurrentLine.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));
-            WeatherSubLine.Foreground = new SolidColorBrush(Color.FromArgb(sA, _subColor.R, _subColor.G, _subColor.B));
-            WeatherForecastLine.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));
-            WeatherStaleLine.Foreground = new SolidColorBrush(Color.FromArgb(dA, _dimColor.R, _dimColor.G, _dimColor.B));
 
             WcHomeCityLabel.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));
             WcHomeTimeDisplay.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));

@@ -17,7 +17,6 @@ namespace ClockAlarmWidget.App
                 UpdateClock();
                 UpdateAlarmDisplay();
                 _countdownService.Tick();
-                if (_mode == WidgetMode.Weather) UpdateWeatherStaleLine();
                 if (_mode == WidgetMode.WorldClock) UpdateWorldClockDisplay();
                 if (_mode == WidgetMode.Countdown) UpdateCountdownDisplay();
                 CheckCountdownAutoClear();

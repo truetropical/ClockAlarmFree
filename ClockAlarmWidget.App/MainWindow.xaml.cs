@@ -8,7 +8,7 @@ using Color = System.Windows.Media.Color;
 
 namespace ClockAlarmWidget.App
 {
-    public enum WidgetMode { Clock, Weather, WorldClock, Countdown }
+    public enum WidgetMode { Clock = 0, WorldClock = 2, Countdown = 3 }
     public enum AutoCycleMode { Off, FiveMin }
 
     public partial class MainWindow : Window
@@ -53,7 +53,6 @@ namespace ClockAlarmWidget.App
 
         // ── Timers ────────────────────────────────────────────────────
         internal DispatcherTimer? _clockTimer;
-        internal DispatcherTimer? _weatherTimer;
         internal DispatcherTimer? _autoCycleTimer;
 
         // ── Alarms ────────────────────────────────────────────────────
@@ -63,8 +62,6 @@ namespace ClockAlarmWidget.App
         // ── Snooze ────────────────────────────────────────────────────
         internal DateTime? _snoozeUntil;
 
-        // ── Weather ───────────────────────────────────────────────────
-        internal WeatherService _weatherService = new();
 
         // ── World Clock ───────────────────────────────────────────────
         internal TimeZoneInfo? _homeTz;
@@ -89,17 +86,13 @@ namespace ClockAlarmWidget.App
             InitializeComponent();
 
             // ── Initialize System Tray Icon ──
-            var iconStream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/storeassets/clock.ico"))?.Stream;
-            if (iconStream != null)
+            _trayIcon = new System.Windows.Forms.NotifyIcon
             {
-                _trayIcon = new System.Windows.Forms.NotifyIcon
-                {
-                    Icon = new System.Drawing.Icon(iconStream),
-                    Text = "Clock Alarm Widget",
-                    Visible = true
-                };
-                _trayIcon.MouseClick += TrayIcon_MouseClick;
-            }
+                Icon = System.Drawing.SystemIcons.Application,
+                Text = "Clock Alarm Widget",
+                Visible = true
+            };
+            _trayIcon.MouseClick += TrayIcon_MouseClick;
 
             LoadSettings();
             BuildPulseAnimations();
@@ -111,12 +104,6 @@ namespace ClockAlarmWidget.App
             _alarmService.Start();
             UpdateAlarmDisplay();
 
-            if (_settings.WeatherEnabled &&
-                !string.IsNullOrWhiteSpace(_settings.WeatherApiKey))
-            {
-                StartWeatherTimer();
-                _ = RefreshWeatherAsync();
-            }
 
             LoadWorldClockTimezones();
 
@@ -167,10 +154,6 @@ namespace ClockAlarmWidget.App
             }
         }
 
-        private void MenuGetPro_Click(object sender, RoutedEventArgs e)
-        {
-            new ProUpsellWindow { Owner = this }.ShowDialog();
-        }
 
         // ═════════════════════════════════════════════════════════════
         // Drag + double-click mode cycle
@@ -181,8 +164,6 @@ namespace ClockAlarmWidget.App
 
             if (e.ClickCount == 2)
             {
-                var weatherAvailable = _settings.WeatherEnabled &&
-                    !string.IsNullOrWhiteSpace(_settings.WeatherApiKey);
                 var worldClockAvailable = _settings.WorldClockEnabled &&
                     _homeTz != null && _secondTz != null;
                 var countdownAvailable = _countdownService.NextEvent() != null
@@ -190,12 +171,8 @@ namespace ClockAlarmWidget.App
 
                 _mode = _mode switch
                 {
-                    WidgetMode.Clock when weatherAvailable => WidgetMode.Weather,
                     WidgetMode.Clock when worldClockAvailable => WidgetMode.WorldClock,
                     WidgetMode.Clock when countdownAvailable => WidgetMode.Countdown,
-                    WidgetMode.Weather when worldClockAvailable => WidgetMode.WorldClock,
-                    WidgetMode.Weather when countdownAvailable => WidgetMode.Countdown,
-                    WidgetMode.Weather => WidgetMode.Clock,
                     WidgetMode.WorldClock when countdownAvailable => WidgetMode.Countdown,
                     WidgetMode.WorldClock => WidgetMode.Clock,
                     WidgetMode.Countdown => WidgetMode.Clock,
@@ -203,7 +180,6 @@ namespace ClockAlarmWidget.App
                 };
 
                 ApplyModeVisibility();
-                if (_mode == WidgetMode.Weather) UpdateWeatherDisplay();
                 if (_mode == WidgetMode.WorldClock) UpdateWorldClockDisplay();
                 if (_mode == WidgetMode.Countdown) UpdateCountdownDisplay();
 
@@ -223,7 +199,6 @@ namespace ClockAlarmWidget.App
         internal void ApplyModeVisibility()
         {
             ClockPanel.Visibility = _mode == WidgetMode.Clock ? Visibility.Visible : Visibility.Collapsed;
-            WeatherPanel.Visibility = _mode == WidgetMode.Weather ? Visibility.Visible : Visibility.Collapsed;
             WorldClockPanel.Visibility = _mode == WidgetMode.WorldClock ? Visibility.Visible : Visibility.Collapsed;
             CountdownPanel.Visibility = _mode == WidgetMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
         }

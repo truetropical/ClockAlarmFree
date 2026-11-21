@@ -18,14 +18,14 @@
         <Border Grid.Row="0" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" Background="{DynamicResource ThemeControlBackgroundBrush}">
             <StackPanel>
                 <TextBlock Text="Clock Alarm Widget - Desktop Utility" FontSize="18" FontWeight="Bold" Margin="0,0,0,4" Foreground="{DynamicResource ThemeForegroundBrush}"/>
-                <TextBlock Text="Version 1.0.0 - Windows 10 1809+ | x64" FontSize="12" Margin="0,0,0,4" Foreground="{DynamicResource ThemeSecondaryTextBrush}"/>
+                <TextBlock Text="Version 1.2.2 - Windows 10 1809+ | x64" FontSize="12" Margin="0,0,0,4" Foreground="{DynamicResource ThemeSecondaryTextBrush}"/>
 
                 <TextBlock FontSize="12" Margin="0,0,0,16" Foreground="{DynamicResource ThemeForegroundBrush}">
                     Author: Mutant Wizard (<Hyperlink NavigateUri="https://mrwizard2u.github.io" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#3DA0F4">mrwizard2u.github.io</Hyperlink>)
                 </TextBlock>
 
                 <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ThemeForegroundBrush}" Margin="0,0,0,16" LineHeight="18">
-                    A lightweight, transparent desktop widget that displays a customizable clock, alarms, countdown events, world timezones, and weather forecasts. No ads. No telemetry. Fully native WPF desktop experience.
+                    A lightweight, transparent desktop widget that displays a customizable clock, alarms, countdown events, and world timezones. No ads. No telemetry. Fully native WPF desktop experience.
                 </TextBlock>
 
                 <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,16"/>
@@ -45,14 +45,6 @@
                     <TextBlock Text="Advanced UI controls. License: MS-PL" FontSize="12" Foreground="{DynamicResource ThemeForegroundBrush}"/>
                     <TextBlock FontSize="12">
                     <Hyperlink NavigateUri="https://github.com/xceedsoftware/wpftoolkit" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#3DA0F4">github.com/xceedsoftware/wpftoolkit</Hyperlink>
-                    </TextBlock>
-                </StackPanel>
-
-                <StackPanel Margin="0,0,0,16">
-                    <TextBlock Text="Visual Crossing" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource ThemeForegroundBrush}"/>
-                    <TextBlock Text="Weather data provider." FontSize="12" Foreground="{DynamicResource ThemeForegroundBrush}"/>
-                    <TextBlock FontSize="12">
-                    <Hyperlink NavigateUri="https://www.visualcrossing.com" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#3DA0F4">visualcrossing.com</Hyperlink>
                     </TextBlock>
                 </StackPanel>
 

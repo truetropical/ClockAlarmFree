@@ -27,7 +27,7 @@
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Resize</Run><Run> — Drag the bottom-right corner handle (◢). The layout scales automatically.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Change Display</Run><Run> — Double-click the widget to instantly rotate through modes: Clock → Weather → World Clock → Countdown.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Change Display</Run><Run> — Double-click the widget to instantly rotate through modes: Clock → World Clock → Countdown.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Settings Menu</Run><Run> — Right-click anywhere on the widget to open the main menu.</Run></TextBlock>
                     </StackPanel>
@@ -37,11 +37,11 @@
                 <TextBlock Text="Appearance &amp; Settings" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
                 <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Auto-Cycle</Run><Run> — Set the widget to automatically rotate displays. </Run><Run FontWeight="SemiBold">Free:</Run><Run> 5 minute intervals. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Custom precise intervals.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Auto-Cycle</Run><Run> — Set the widget to automatically rotate displays. </Run><Run FontWeight="SemiBold">Free:</Run><Run> 5 minute intervals. </Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Clock Format</Run><Run> — Toggle 12/24 hour formatting and preset dates. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Write your own custom date formats (e.g. yyyy-MM-dd).</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Clock Format</Run><Run> — Toggle 12/24 hour formatting and preset dates. </Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Themes</Run><Run> — Choose between System, Dark, and Light mode, and adjust transparency sliders. </Run><Run FontWeight="SemiBold">Pro:</Run><Run> Inject your own exact HEX colors.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Themes</Run><Run> — Choose between System, Dark, and Light mode, and adjust transparency sliders. </Run></TextBlock>
                     </StackPanel>
                 </Border>
 
@@ -54,8 +54,6 @@
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Holiday Mode</Run><Run> — Click "All Alarms Holiday Off" to silence everything without deleting your setups.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Up to 10 alarms, basic repeating (days of the week), standard Windows notification sounds.</Run></TextBlock>
-                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Pro Version</Run><Run> — Unlimited alarms. Advanced repeating (Date of Month, Every X Days, Nth Weekday). Load your own .wav sound files.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
@@ -65,19 +63,7 @@
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Tracking</Run><Run> — Track specific future dates (e.g. Holidays, Birthdays). They display on the dedicated Countdown widget mode.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free vs Pro</Run><Run> — Free tier allows 1 active event tracking. Pro unlocks unlimited events and custom sounds.</Run></TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- Section: Weather -->
-                <TextBlock Text="Weather" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
-                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Setup</Run><Run> — Weather requires a free API key from weatherapi.com. Right-click and choose "Weather Forecast" to configure it.</Run></TextBlock>
-                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Updates</Run><Run> — Once configured, the weather silently updates in the background every 30 minutes.</Run></TextBlock>
-                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free vs Pro</Run><Run> — The free version displays current weather conditions and a basic forecast. Pro unlocks advanced charting features (coming soon).</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Events</Run><Run> — Track one active event.</Run></TextBlock>
                     </StackPanel>
                 </Border>
 
@@ -86,16 +72,6 @@
                 <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Your Home city and one alternative city display side-by-side. Handles Daylight Saving Time mathematically.</Run></TextBlock>
-                        <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Pro Version</Run><Run> — Unlocks a large floating World Clock tool showing an unlimited list of favorite cities, complete with an interactive Timezone Conversion Calculator.</Run></TextBlock>
-                    </StackPanel>
-                </Border>
-
-                <!-- Section: Floating Tools -->
-                <TextBlock Text="Stopwatch &amp; Timer (Pro)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
-                <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}">These are exclusive Pro features that spawn dedicated resizable windows that operate entirely separate from the main widget. Includes lap times, custom durations, presets, and background execution capabilities.</TextBlock>
                     </StackPanel>
                 </Border>
 

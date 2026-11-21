@@ -80,7 +80,7 @@ namespace ClockAlarmWidget.App
 
         private void NewAlarm_Click(object sender, RoutedEventArgs e)
         {
-            if (_service.AtFreeLimit()) { MessageBox.Show($"The free version supports up to {AlarmService.FreeAlarmLimit} alarms.\n\nUpgrade to Pro for unlimited alarms.", "Alarm Limit Reached", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (_service.AtFreeLimit()) { MessageBox.Show($"The free version supports up to {AlarmService.FreeAlarmLimit} alarms.", "Alarm Limit Reached", MessageBoxButton.OK, MessageBoxImage.Information); return; }
             _editingId = null; EditPanelTitle.Text = "New Alarm"; SetSpinners(7, 0); LabelBox.Text = "Alarm"; ClearDays(); RepeatCombo.SelectedIndex = 1; ShowEditPanel();
         }
 

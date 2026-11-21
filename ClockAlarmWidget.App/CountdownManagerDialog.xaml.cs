@@ -62,7 +62,7 @@ namespace ClockAlarmWidget.App
 
         private void NewEvent_Click(object sender, RoutedEventArgs e)
         {
-            if (_service.AtFreeLimit()) { MessageBox.Show($"The free version supports {CountdownService.FreeEventLimit} countdown event.\n\nUpgrade to Pro for unlimited events.", "Event Limit Reached", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (_service.AtFreeLimit()) { MessageBox.Show($"The free version supports {CountdownService.FreeEventLimit} countdown event.", "Event Limit Reached", MessageBoxButton.OK, MessageBoxImage.Information); return; }
             _editingId = null; EditPanelTitle.Text = "New Event"; LabelBox.Text = "Event"; DatePicker.SelectedDate = DateTime.Today.AddDays(7); SetSpinners(9, 0); ShowEditPanel();
         }
 

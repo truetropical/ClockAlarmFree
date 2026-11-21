@@ -12,8 +12,7 @@
         ResizeMode="CanResize"
         Topmost="False"
         WindowStartupLocation="CenterScreen"
-        ShowInTaskbar="False"
-        Icon="pack://application:,,,/storeassets/clock.ico">
+        ShowInTaskbar="False">
 
     <Window.Resources>
         <!-- Exact Native Win32 Dark Mode Menu Colors -->
@@ -185,37 +184,44 @@
         <ContextMenu x:Name="MainContextMenu" Style="{StaticResource SysBarContextMenuStyle}">
 
             <!-- ── Root Items ── -->
-            <MenuItem Header="Alarm Builder" Click="MenuManageAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
-            <MenuItem Header="Countdown Event Builder" Click="MenuCountdownEvents_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+            <MenuItem Header="Alarm Builder" Click="MenuManageAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xEA8F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
+            <MenuItem Header="Countdown Event Builder" Click="MenuCountdownEvents_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
 
-            <MenuItem x:Name="MenuStopAlarm" Header="Stop Alarm" Visibility="Collapsed" Click="MenuStopAlarm_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
-            <MenuItem x:Name="MenuStopCountdown" Header="Stop Countdown Notification" Visibility="Collapsed" Click="MenuStopCountdown_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+            <MenuItem x:Name="MenuStopAlarm" Header="Stop Alarm" Visibility="Collapsed" Click="MenuStopAlarm_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE7ED;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
+            <MenuItem x:Name="MenuStopCountdown" Header="Stop Countdown Notification" Visibility="Collapsed" Click="MenuStopCountdown_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE71A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
 
             <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
             <!-- ── Settings Submenu ── -->
             <MenuItem Header="Settings" Style="{StaticResource SysBarMenuItemStyle}">
-                <MenuItem.Icon>
-                    <Image Source="pack://application:,,,/storeassets/settings.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
 
-                <MenuItem x:Name="MenuAlwaysOnTop" Header="Always on Top" IsCheckable="True" IsChecked="False" Click="MenuAlwaysOnTop_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
-                <MenuItem x:Name="MenuStartWithWindows" Header="Start with Windows" IsCheckable="True" IsChecked="False" Click="MenuStartWithWindows_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
-                <MenuItem x:Name="MenuTurnOffAllAlarms" Header="All Alarms Holiday Off" IsCheckable="True" IsChecked="False" Click="MenuTurnOffAllAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                <MenuItem x:Name="MenuAlwaysOnTop" Header="Always on Top" IsCheckable="True" IsChecked="False" Click="MenuAlwaysOnTop_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
+                <MenuItem x:Name="MenuStartWithWindows" Header="Start with Windows" IsCheckable="True" IsChecked="False" Click="MenuStartWithWindows_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE770;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
+                <MenuItem x:Name="MenuTurnOffAllAlarms" Header="All Alarms Holiday Off" IsCheckable="True" IsChecked="False" Click="MenuTurnOffAllAlarms_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE7ED;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
 
                 <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
-                <MenuItem Header="Weather Forecast" Click="MenuWeatherSettings_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
-                <MenuItem Header="World Clock" Click="MenuWorldClockSettings_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
+                <MenuItem Header="World Clock" Click="MenuWorldClockSettings_Click" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon></MenuItem>
 
                 <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
                 <MenuItem Header="Widget Cycle Interval" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                     <MenuItem x:Name="MenuAutoCycleOff" Header="Off" IsCheckable="True" IsChecked="True" Click="MenuAutoCycleOff_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <MenuItem x:Name="MenuAutoCycle5Min" Header="5 Minutes" IsCheckable="True" IsChecked="False" Click="MenuAutoCycle5Min_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                 </MenuItem>
 
                 <MenuItem Header="Clock Format" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                     <MenuItem x:Name="Menu24Hour" Header="24 Hour" IsCheckable="True" IsChecked="True" Click="Menu24Hour_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <MenuItem x:Name="Menu12Hour" Header="12 Hour" IsCheckable="True" IsChecked="False" Click="Menu12Hour_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
@@ -226,14 +232,17 @@
                 </MenuItem>
 
                 <MenuItem Header="Display Format" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE790;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                     <MenuItem x:Name="MenuThemeDark" Header="Dark" IsCheckable="True" IsChecked="True" Click="MenuThemeDark_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <MenuItem x:Name="MenuThemeLight" Header="Light" IsCheckable="True" IsChecked="False" Click="MenuThemeLight_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <MenuItem x:Name="MenuThemeSystem" Header="System" IsCheckable="True" IsChecked="False" Click="MenuThemeSystem_Click" Style="{StaticResource SysBarMenuItemStyle}"/>
                     <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
                     <MenuItem Header="Background Opacity" StaysOpenOnClick="True" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE793;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                         <Slider x:Name="BgOpacitySlider" Minimum="10" Maximum="100" Value="90" Width="160" Margin="4" ValueChanged="BgOpacitySlider_ValueChanged"/>
                     </MenuItem>
                     <MenuItem Header="Text Opacity" StaysOpenOnClick="True" Style="{StaticResource SysBarMenuItemStyle}">
+                    <MenuItem.Icon><TextBlock Text="&#xE8C1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                         <Slider x:Name="TextOpacitySlider" Minimum="30" Maximum="100" Value="100" Width="160" Margin="4" ValueChanged="TextOpacitySlider_ValueChanged"/>
                     </MenuItem>
                 </MenuItem>
@@ -241,69 +250,45 @@
 
             <!-- ── Help Submenu (Order and PNG Icons strictly matched to SysBar) ── -->
             <MenuItem Header="Help" Style="{StaticResource SysBarMenuItemStyle}">
-                <MenuItem.Icon>
-                    <Image Source="pack://application:,,,/storeassets/help.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
 
                 <MenuItem Header="User Guide" Click="MenuUserGuide_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/userguide.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <MenuItem Header="Quick Tips" Click="MenuTips_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/userguide.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xEA80;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <MenuItem Header="Tech Support" Click="MenuTechSupport_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/support.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE95B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <MenuItem Header="About" Click="MenuAbout_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/about.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <MenuItem Header="License" Click="MenuLicense_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/license.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE8D7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
-                <MenuItem x:Name="MenuGetPro" Header="Go Pro" Click="MenuGetPro_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/gopro.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
-                </MenuItem>
-
                 <MenuItem Header="Explore More Apps" Click="MenuExploreApps_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/moreapps.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE71D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
 
                 <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
                 <MenuItem Header="Support the Project" Click="MenuDonate_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                    <MenuItem.Icon>
-                        <Image Source="pack://application:,,,/storeassets/donate.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xEB51;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
 
             <Separator Style="{StaticResource SysBarSeparatorStyle}"/>
 
             <MenuItem Header="Exit" Click="MenuExit_Click" Style="{StaticResource SysBarMenuItemStyle}">
-                <MenuItem.Icon>
-                    <Image Source="pack://application:,,,/storeassets/exit.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-                </MenuItem.Icon>
+                    <MenuItem.Icon><TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MenuTextBrush}"/></MenuItem.Icon>
             </MenuItem>
 
         </ContextMenu>
@@ -349,48 +334,6 @@
                                    HorizontalAlignment="Center"
                                    TextAlignment="Center"
                                    Margin="0,4,0,0"/>
-                    </StackPanel>
-
-                    <!-- ── Weather mode ── -->
-                    <StackPanel x:Name="WeatherPanel"
-                                Visibility="Collapsed"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Width="580">
-                        <TextBlock x:Name="WeatherCurrentLine"
-                                   Text="London  --  22 C  Sunny"
-                                   FontFamily="Segoe UI"
-                                   FontSize="32" FontWeight="Bold"
-                                   Foreground="White"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="WeatherSubLine"
-                                   Text="Feels like 20 C  -  Humidity 55%  -  Wind 12 km/h"
-                                   FontFamily="Segoe UI"
-                                   FontSize="20"
-                                   Foreground="#CCFFFFFF"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"
-                                   Margin="0,8,0,0"/>
-                        <TextBlock x:Name="WeatherForecastLine"
-                                   Text="Mon 18/24 C   Tue 15/21 C   Wed 14/19 C"
-                                   FontFamily="Segoe UI"
-                                   FontSize="18"
-                                   Foreground="#EEFFFFFF"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"
-                                   Margin="0,8,0,0"/>
-                        <TextBlock x:Name="WeatherStaleLine"
-                                   Text=""
-                                   FontFamily="Segoe UI"
-                                   FontSize="14"
-                                   Foreground="#66FFFFFF"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   Margin="0,6,0,0"/>
                     </StackPanel>
 
                     <!-- ── World Clock mode ── -->

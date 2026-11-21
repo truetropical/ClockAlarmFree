@@ -60,19 +60,14 @@ namespace ClockAlarmWidget.App
 
         private void AdvanceCycleMode()
         {
-            var weatherAvailable = _settings.WeatherEnabled && !string.IsNullOrWhiteSpace(_settings.WeatherApiKey);
             var worldClockAvailable = _settings.WorldClockEnabled && _homeTz != null && _secondTz != null;
             var countdownAvailable = _countdownService.NextEvent() != null || _activeCountdownNotification != null;
 
             _mode = _mode switch
             {
-                WidgetMode.Clock when weatherAvailable => WidgetMode.Weather,
                 WidgetMode.Clock when worldClockAvailable => WidgetMode.WorldClock,
                 WidgetMode.Clock when countdownAvailable => WidgetMode.Countdown,
                 WidgetMode.Clock => WidgetMode.Clock,
-                WidgetMode.Weather when worldClockAvailable => WidgetMode.WorldClock,
-                WidgetMode.Weather when countdownAvailable => WidgetMode.Countdown,
-                WidgetMode.Weather => WidgetMode.Clock,
                 WidgetMode.WorldClock when countdownAvailable => WidgetMode.Countdown,
                 WidgetMode.WorldClock => WidgetMode.Clock,
                 WidgetMode.Countdown => WidgetMode.Clock,
@@ -80,7 +75,6 @@ namespace ClockAlarmWidget.App
             };
 
             ApplyModeVisibility();
-            if (_mode == WidgetMode.Weather) UpdateWeatherDisplay();
             if (_mode == WidgetMode.WorldClock) UpdateWorldClockDisplay();
             if (_mode == WidgetMode.Countdown) UpdateCountdownDisplay();
         }
