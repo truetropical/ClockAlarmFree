@@ -213,3 +213,10 @@ repomix-output.xml
 repomix.config.json
 ClockAlarmWidgetAIinstructions.txt
 ClockAlarmWidgetStructure.txt
+
+# ClockAlarm local outputs and agent workflow
+bin/
+obj/
+dist/
+.scratch/
+AGENTS*.md

@@ -44,9 +44,11 @@ namespace ClockAlarmWidget.App
 
         internal void StartAutoCycle(AutoCycleMode mode)
         {
+            int seconds = 300;
+
             _autoCycleTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromSeconds(300) // Locked to 5 minutes for Free
+                Interval = TimeSpan.FromSeconds(seconds)
             };
             _autoCycleTimer.Tick += (s, e) => AdvanceCycleMode();
             _autoCycleTimer.Start();
@@ -79,6 +81,9 @@ namespace ClockAlarmWidget.App
             if (_mode == WidgetMode.Countdown) UpdateCountdownDisplay();
         }
 
+        // ═════════════════════════════════════════════════════════════
+        // Context menu
+        // ═════════════════════════════════════════════════════════════
         private void MenuAutoCycleOff_Click(object sender, RoutedEventArgs e)
         {
             ApplyAutoCycleMode(AutoCycleMode.Off);
@@ -90,5 +95,6 @@ namespace ClockAlarmWidget.App
             ApplyAutoCycleMode(AutoCycleMode.FiveMin);
             SaveSettings();
         }
+
     }
 }

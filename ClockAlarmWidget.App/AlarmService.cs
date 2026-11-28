@@ -15,17 +15,21 @@ namespace ClockAlarmWidget.App
 
     public class AlarmService
     {
-        public const int FreeAlarmLimit = 10;
-        public bool AtFreeLimit() => Alarms.Count >= FreeAlarmLimit;
+
         public bool AllDisabled { get; set; } = false;
 
-        private static readonly string _appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
+        private static readonly string _appDir =
+            EditionConfig.AppDataDir;
+
         private static readonly string _alarmsPath = Path.Combine(_appDir, "alarms.json");
+
         private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
         public List<AlarmModel> Alarms { get; private set; } = new();
+
         private readonly HashSet<Guid> _firedThisMinute = new();
         private int _lastCheckedMinute = -1;
+
         private DispatcherTimer? _timer;
 
         public event EventHandler<AlarmFiredEventArgs>? AlarmFired;
@@ -43,6 +47,7 @@ namespace ClockAlarmWidget.App
         private void Tick(object? sender, EventArgs e)
         {
             if (AllDisabled) return;
+
             var now = DateTime.Now;
             int currentMinute = now.Hour * 60 + now.Minute;
 
@@ -56,6 +61,8 @@ namespace ClockAlarmWidget.App
             {
                 if (_firedThisMinute.Contains(alarm.Id)) continue;
                 if (alarm.Hour != now.Hour || alarm.Minute != now.Minute) continue;
+
+                // Advanced Calendar Evaluation checks if the math dictates it should fire today
                 if (!alarm.IsFiringToday(now.Date)) continue;
 
                 _firedThisMinute.Add(alarm.Id);
@@ -69,7 +76,16 @@ namespace ClockAlarmWidget.App
             }
         }
 
-        public void Add(AlarmModel alarm) { Alarms.Add(alarm); Save(); }
+        public const int MaxAlarms = 10;
+        public void Add(AlarmModel alarm, bool bypassCap = false)
+        {
+            if (!bypassCap && Alarms.Count >= MaxAlarms)
+            {
+                System.Windows.MessageBox.Show("The free edition supports up to 10 alarms.");
+                return;
+            }
+            Alarms.Add(alarm); Save();
+        }
         public void Remove(Guid id) { Alarms.RemoveAll(a => a.Id == id); Save(); }
         public void Update(AlarmModel alarm)
         {
@@ -84,7 +100,8 @@ namespace ClockAlarmWidget.App
             {
                 if (!File.Exists(_alarmsPath)) return;
                 var json = File.ReadAllText(_alarmsPath);
-                Alarms = JsonSerializer.Deserialize<List<AlarmModel>>(json, _json) ?? new List<AlarmModel>();
+                Alarms = JsonSerializer.Deserialize<List<AlarmModel>>(json, _json)
+                         ?? new List<AlarmModel>();
             }
             catch { Alarms = new List<AlarmModel>(); }
         }

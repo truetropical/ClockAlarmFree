@@ -7,11 +7,16 @@ namespace ClockAlarmWidget.App
 {
     public partial class MainWindow
     {
-        internal string _panelTheme = "dark";
+        internal string _panelTheme = "dark"; // Default tracking variable to decouple floating windows
 
         internal void ApplyTheme(string theme)
         {
-            _panelTheme = theme;
+            // Only update the panel theme tracker if they pick a standard system theme.
+            // This prevents panels turning bright white when Custom colors are selected.
+            if (theme != "custom")
+            {
+                _panelTheme = theme;
+            }
 
             switch (theme)
             {
@@ -38,8 +43,10 @@ namespace ClockAlarmWidget.App
                     ApplyTheme(IsWindowsDarkMode() ? "dark" : "light");
                     _currentTheme = "system";
                     break;
+
             }
 
+            // Always apply the reliable tracked theme to the panels (never "custom")
             ThemeManager.ApplyTheme(_panelTheme);
         }
 
@@ -58,7 +65,6 @@ namespace ClockAlarmWidget.App
             DateDisplay.Foreground = new SolidColorBrush(Color.FromArgb(sA, _subColor.R, _subColor.G, _subColor.B));
             AlarmDisplay.Foreground = new SolidColorBrush(Color.FromArgb(dA, _dimColor.R, _dimColor.G, _dimColor.B));
             ResizeHandle.Foreground = new SolidColorBrush(Color.FromArgb(dA, _dimColor.R, _dimColor.G, _dimColor.B));
-
 
             WcHomeCityLabel.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));
             WcHomeTimeDisplay.Foreground = new SolidColorBrush(Color.FromArgb(tA, _textColor.R, _textColor.G, _textColor.B));

@@ -1,4 +1,4 @@
-# Clock Alarm Widget (Free Version) v1.2.2
+# Clock Alarm Widget (Free Version) v1.3.0
 
 A lightweight, transparent, and highly customizable desktop widget for Windows 10 and 11. It elegantly sits on your desktop displaying a real-time clock, alarms, countdown events, and world timezones. 
 
@@ -23,7 +23,7 @@ Built with performance in mind: **100% local. No ads. No telemetry. Fully native
 ## ⚙️ Installation & Usage
 
 1. Download the latest release from the [Releases](../../releases) tab.
-2. Extract the folder and run `ClockAlarmWidget.App.exe`.
+2. Extract the folder and run `ClockAlarm.exe` (minimizes cleanly to the system tray; left-click the tray icon to restore or right-click for the menu).
 3. **Move the widget:** Click and drag anywhere on the widget background.
 4. **Resize:** Drag the bottom-right corner handle (`◢`).
 5. **Change Modes:** Double-click the widget to instantly switch between Clock, World Clock, and Countdown.

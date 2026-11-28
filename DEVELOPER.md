@@ -1,4 +1,4 @@
-# Developer Guide (v1.2.2)
+# Developer Guide (v1.3.0)
 
 Welcome to the source code for **Clock Alarm Widget (Free)**. This document provides an overview of the project architecture, dependencies, and build instructions for developers looking to fork, build, or contribute to the project.
 
@@ -30,13 +30,20 @@ The application completely overrides the default WPF `ContextMenu` and `MenuItem
 
 ### Data Storage
 All user settings, alarms, and events are stored locally as serialized JSON files in the user's Roaming AppData directory. No databases are required.
-*   **Path:** `%AppData%\ClockAlarmWidget\`
+*   **Path:** `%AppData%\ClockAlarmWidget.Free\`
 *   **Files:** `settings.json`, `alarms.json`, `countdowns.json`
 
 ### Threading & Timers
 *   `DispatcherTimer` is used exclusively for all UI updates (clock ticks, auto-cycling) to ensure thread safety without needing to invoke back to the main thread.
 
 ## Changelog
+
+### [1.3.0] - 2026-11-28
+
+- Renamed executable output to `ClockAlarm.exe` and added a system tray `NotifyIcon` (`ShowInTaskbar="False"`).
+- Added a single-instance named `Mutex` guard and a 350ms visual checkmark delay before closing checkable context menu items.
+- Switched context menu icons to `Segoe Fluent Icons` / `Segoe MDL2 Assets` font glyphs and isolated Free data to `%AppData%\ClockAlarmWidget.Free\`.
+- Updated About dialog version dynamically from assembly metadata and fixed `truetropical.github.io` links.
 
 ### [1.2.2] - 2026-11-21
 
@@ -75,7 +82,7 @@ dotnet build ClockAlarmFree.sln -c Release
 dotnet publish ClockAlarmWidget.App\ClockAlarmWidget.App.csproj -c Release -r win-x64 --self-contained true -o publish
 ```
 
-Package the output as `publish\ClockAlarmFree_v1.2.2.zip`, excluding all ZIP files.
+Package the output as `ClockAlarm-Free.zip` (excluding symbols/archives if desired).
 Core features run entirely locally. Help links open the browser only when selected.
 Guide: https://truetropical.github.io/clockalarm/clockalarm-guide.html
 

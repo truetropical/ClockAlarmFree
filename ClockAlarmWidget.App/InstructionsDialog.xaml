@@ -1,7 +1,7 @@
 <Window x:Class="ClockAlarmWidget.App.InstructionsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Tips"
+        Title="Help &amp; Tips"
         Width="640" Height="780"
         MinWidth="500" MinHeight="640"
         WindowStartupLocation="CenterOwner"
@@ -27,7 +27,7 @@
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Resize</Run><Run> — Drag the bottom-right corner handle (◢). The layout scales automatically.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Change Display</Run><Run> — Double-click the widget to instantly rotate through modes: Clock → World Clock → Countdown.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Change Display</Run><Run x:Name="TipChangeDisplayRun"> </Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Settings Menu</Run><Run> — Right-click anywhere on the widget to open the main menu.</Run></TextBlock>
                     </StackPanel>
@@ -37,11 +37,11 @@
                 <TextBlock Text="Appearance &amp; Settings" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
                 <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Auto-Cycle</Run><Run> — Set the widget to automatically rotate displays. </Run><Run FontWeight="SemiBold">Free:</Run><Run> 5 minute intervals. </Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Auto-Cycle</Run><Run x:Name="TipAutoCycleRun"> </Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Clock Format</Run><Run> — Toggle 12/24 hour formatting and preset dates. </Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Clock Format</Run><Run x:Name="TipClockFormatRun"> </Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Themes</Run><Run> — Choose between System, Dark, and Light mode, and adjust transparency sliders. </Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Themes</Run><Run x:Name="TipThemesRun"> </Run></TextBlock>
                     </StackPanel>
                 </Border>
 
@@ -51,9 +51,9 @@
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Alerts</Run><Run> — The next upcoming alarm counts down prominently on the main Clock screen.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Holiday Mode</Run><Run> — Click "All Alarms Holiday Off" to silence everything without deleting your setups.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Holiday Mode</Run><Run> — Use Settings &gt; All Alarms Holiday Off to silence alarms without deleting them.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Up to 10 alarms, basic repeating (days of the week), standard Windows notification sounds.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Alarm Builder</Run><Run x:Name="TipAlarmsRun"> </Run></TextBlock>
                     </StackPanel>
                 </Border>
 
@@ -63,17 +63,19 @@
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Tracking</Run><Run> — Track specific future dates (e.g. Holidays, Birthdays). They display on the dedicated Countdown widget mode.</Run></TextBlock>
                         <Rectangle Height="1" Fill="{DynamicResource ThemeBorderBrush}" Margin="0,0,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Events</Run><Run> — Track one active event.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Countdown Event Builder</Run><Run x:Name="TipEventsRun"> </Run></TextBlock>
                     </StackPanel>
                 </Border>
+
 
                 <!-- Section: World Clock -->
                 <TextBlock Text="World Clock" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>
                 <Border Background="{DynamicResource ThemeControlBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">Free Version</Run><Run> — Your Home city and one alternative city display side-by-side. Handles Daylight Saving Time mathematically.</Run></TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"><Run FontWeight="SemiBold">World Clock</Run><Run x:Name="TipWorldClockRun"> </Run></TextBlock>
                     </StackPanel>
                 </Border>
+
 
                 <!-- Section: Contact -->
                 <TextBlock Text="Contact Developer" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" Foreground="{DynamicResource ThemeForegroundBrush}"/>

@@ -63,7 +63,7 @@ namespace ClockAlarmWidget.App
                 SoundFile = alarm.SoundFile,
                 RepeatMode = AlarmRepeatMode.Once,
                 IsEnabled = true
-            });
+            }, bypassCap: true);
 
             MenuStopAlarm.Visibility = Visibility.Collapsed;
             ResumeAutoCycleAfterAlert();

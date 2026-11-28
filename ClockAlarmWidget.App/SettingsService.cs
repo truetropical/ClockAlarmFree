@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -10,7 +11,7 @@ namespace ClockAlarmWidget.App
         Long = 0,
         Short = 1,
         LongUS = 2,
-        ShortUS = 3
+        ShortUS = 3,
     }
 
     public class WidgetSettings
@@ -45,12 +46,15 @@ namespace ClockAlarmWidget.App
         public bool AlarmManagerAlwaysOnTop { get; set; } = true;
         public bool CountdownManagerAlwaysOnTop { get; set; } = true;
         public bool WorldClockSettingsAlwaysOnTop { get; set; } = true;
+
+
+        // ── Weather Pro (Open-Meteo) ───────────────────────────────────
     }
 
     public static class SettingsService
     {
         private static readonly string _folder =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClockAlarmWidget");
+            EditionConfig.AppDataDir;
 
         private static readonly string _path = Path.Combine(_folder, "settings.json");
 
@@ -68,7 +72,8 @@ namespace ClockAlarmWidget.App
                 if (File.Exists(_path))
                 {
                     var json = File.ReadAllText(_path);
-                    return JsonSerializer.Deserialize<WidgetSettings>(json, _options) ?? new WidgetSettings();
+                    var settings = JsonSerializer.Deserialize<WidgetSettings>(json, _options) ?? new WidgetSettings();
+                    return settings;
                 }
             }
             catch { }

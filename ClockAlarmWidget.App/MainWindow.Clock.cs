@@ -5,6 +5,9 @@ namespace ClockAlarmWidget.App
 {
     public partial class MainWindow
     {
+        // ═════════════════════════════════════════════════════════════
+        // Clock — start & tick
+        // ═════════════════════════════════════════════════════════════
         private void StartClock()
         {
             UpdateClock();
@@ -18,7 +21,7 @@ namespace ClockAlarmWidget.App
                 UpdateAlarmDisplay();
                 _countdownService.Tick();
                 if (_mode == WidgetMode.WorldClock) UpdateWorldClockDisplay();
-                if (_mode == WidgetMode.Countdown) UpdateCountdownDisplay();
+                if (_mode == WidgetMode.Countdown)  UpdateCountdownDisplay();
                 CheckCountdownAutoClear();
             };
             _clockTimer.Start();
@@ -31,10 +34,13 @@ namespace ClockAlarmWidget.App
                 ? now.ToString("HH:mm:ss")
                 : now.ToString("hh:mm:ss tt");
 
-            try { DateDisplay.Text = now.ToString(_dateFormat); }
+            try   { DateDisplay.Text = now.ToString(_dateFormat); }
             catch { DateDisplay.Text = now.ToString("dddd, d MMMM yyyy"); }
         }
 
+        // ═════════════════════════════════════════════════════════════
+        // Context menu — Clock Format
+        // ═════════════════════════════════════════════════════════════
         private void Menu24Hour_Click(object sender, RoutedEventArgs e)
         {
             _is24Hour = true;
@@ -74,6 +80,9 @@ namespace ClockAlarmWidget.App
         private void MenuDateShortUS_Click(object sender, RoutedEventArgs e)
             => SetDateFormat("ddd, MMM d, yyyy", DateFormatMode.ShortUS);
 
+        // ═════════════════════════════════════════════════════════════
+        // Context menu — Always on Top / Start with Windows
+        // ═════════════════════════════════════════════════════════════
         private void MenuAlwaysOnTop_Click(object sender, RoutedEventArgs e)
         {
             Topmost = MenuAlwaysOnTop.IsChecked;

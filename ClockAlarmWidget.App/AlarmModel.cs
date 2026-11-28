@@ -2,7 +2,8 @@ using System;
 
 namespace ClockAlarmWidget.App
 {
-    public enum AlarmRepeatMode { Once = 0, DaysOfWeek = 1, DateOfMonth = 2, EveryXDays = 3, NthWeekday = 4 }
+    public enum AlarmRepeatMode { Once = 0, DaysOfWeek = 1,
+    }
 
     public class AlarmModel
     {
@@ -26,17 +27,6 @@ namespace ClockAlarmWidget.App
 
         // Mode: DaysOfWeek
         public bool[] DaysOfWeek { get; set; } = new bool[7];
-
-        // Mode: DateOfMonth
-        public int DateOfMonth { get; set; } = 1;
-
-        // Mode: EveryXDays
-        public int IntervalDays { get; set; } = 2;
-        public DateTime StartDate { get; set; } = DateTime.Today;
-
-        // Mode: NthWeekday
-        public int NthWeekday_N { get; set; } = 1; // 1-4, 5 = Last
-        public DayOfWeek NthWeekday_Day { get; set; } = DayOfWeek.Monday;
 
         public bool IsEnabled { get; set; } = true;
         public double Volume { get; set; } = 1.0;
@@ -72,41 +62,6 @@ namespace ClockAlarmWidget.App
                     }
                     break;
 
-                case AlarmRepeatMode.DateOfMonth:
-                    for (int i = 0; i < 120; i++) // Search forward max 10 years
-                    {
-                        var targetMonth = after.Date.AddMonths(i);
-                        int daysInMonth = DateTime.DaysInMonth(targetMonth.Year, targetMonth.Month);
-                        int clampedDate = Math.Min(DateOfMonth, daysInMonth); // e.g. Feb 31 -> Feb 28
-
-                        candidate = new DateTime(targetMonth.Year, targetMonth.Month, clampedDate) + time;
-                        if (candidate > after) return candidate;
-                    }
-                    break;
-
-                case AlarmRepeatMode.EveryXDays:
-                    if (IntervalDays < 1) return null;
-                    int daysElapsed = (after.Date - StartDate.Date).Days;
-
-                    if (daysElapsed < 0) return StartDate.Date + time; // Start Date is still in the future
-
-                    // Calculate strictly by days elapsed to remain immune to daylight savings time leaps
-                    int daysToNext = IntervalDays - (daysElapsed % IntervalDays);
-                    if (daysToNext == IntervalDays && time > after.TimeOfDay)
-                        daysToNext = 0; // Firing later today
-
-                    candidate = StartDate.Date.AddDays(daysElapsed + daysToNext) + time;
-                    if (candidate <= after) candidate = candidate.AddDays(IntervalDays);
-                    return candidate;
-
-                case AlarmRepeatMode.NthWeekday:
-                    for (int i = 0; i < 120; i++)
-                    {
-                        var targetMonth = after.Date.AddMonths(i);
-                        candidate = FindNthWeekday(targetMonth.Year, targetMonth.Month, NthWeekday_Day, NthWeekday_N) + time;
-                        if (candidate > after) return candidate;
-                    }
-                    break;
             }
             return null;
         }
@@ -118,26 +73,5 @@ namespace ClockAlarmWidget.App
             return next.HasValue && next.Value.Date == todayDate;
         }
 
-        private static DateTime FindNthWeekday(int year, int month, DayOfWeek targetDay, int n)
-        {
-            var firstOfMonth = new DateTime(year, month, 1);
-            int offset = (int)targetDay - (int)firstOfMonth.DayOfWeek;
-            if (offset < 0) offset += 7;
-
-            var firstOccurrence = firstOfMonth.AddDays(offset);
-            if (n == 5) // Last
-            {
-                var lastOccurrence = firstOccurrence;
-                while (lastOccurrence.AddDays(7).Month == month)
-                    lastOccurrence = lastOccurrence.AddDays(7);
-                return lastOccurrence;
-            }
-
-            var exactOccurrence = firstOccurrence.AddDays((n - 1) * 7);
-            if (exactOccurrence.Month != month)
-                return exactOccurrence.AddDays(-7); // Fallback to last available if month is short
-
-            return exactOccurrence;
-        }
     }
 }

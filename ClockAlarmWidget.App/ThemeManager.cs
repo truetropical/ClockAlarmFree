@@ -10,7 +10,7 @@ namespace ClockAlarmWidget.App
         {
             bool isDark = true;
             if (theme == "light") isDark = false;
-            else if (theme == "system")
+            else if (theme == "system" || theme == "custom")
             {
                 try
                 {
@@ -23,7 +23,7 @@ namespace ClockAlarmWidget.App
 
             var res = Application.Current.Resources;
 
-            // Override standard Windows System Colors to force default WPF controls to follow theme
+            // Override standard Windows System Colors to force default WPF controls (ComboBox, DatePicker) to follow theme
             res[SystemColors.WindowBrushKey] = GetBrush(isDark ? "#0A0A0A" : "#FFFFFF");
             res[SystemColors.WindowTextBrushKey] = GetBrush(isDark ? "#FFFFFF" : "#111111");
             res[SystemColors.ControlBrushKey] = GetBrush(isDark ? "#1A1A1A" : "#F0F0F0");

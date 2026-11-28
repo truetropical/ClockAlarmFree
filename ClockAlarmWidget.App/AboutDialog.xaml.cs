@@ -9,6 +9,8 @@ namespace ClockAlarmWidget.App
         public AboutDialog()
         {
             InitializeComponent();
+            DescriptionText.Text = "A lightweight, transparent desktop widget that displays a customizable clock, alarms, countdown events, and world timezones. No ads. No telemetry. Fully native WPF desktop experience.";
+            VersionText.Text = $"Version {typeof(AboutDialog).Assembly.GetName().Version?.ToString(3)} - Windows 10 1809+ | x64";
 
             WindowStartupLocation = WindowStartupLocation.Manual;
             var s = SettingsService.Load();

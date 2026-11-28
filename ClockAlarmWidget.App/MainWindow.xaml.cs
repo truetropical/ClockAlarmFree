@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -8,25 +9,25 @@ using Color = System.Windows.Media.Color;
 
 namespace ClockAlarmWidget.App
 {
-    public enum WidgetMode { Clock = 0, WorldClock = 2, Countdown = 3 }
-    public enum AutoCycleMode { Off, FiveMin }
+    public enum WidgetMode { Clock,
+        WorldClock, Countdown }
+    public enum AutoCycleMode { Off, FiveMin,
+    }
 
     public partial class MainWindow : Window
     {
         // ── Win32 resize ──────────────────────────────────────────────
         [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg,
+                                                  IntPtr wParam, IntPtr lParam);
         private const int WM_SYSCOMMAND = 0x0112;
         private const int SC_SIZE_BOTTOM_RIGHT = 0xF008;
 
         // ── Startup registry ──────────────────────────────────────────
         internal const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-        internal const string AppName = "ClockAlarmWidget";
-
-        // ── System Tray ───────────────────────────────────────────────
-        private System.Windows.Forms.NotifyIcon? _trayIcon;
 
         // ── Aspect ratio ──────────────────────────────────────────────
+        // 600 width / 150 height inner grid rendering ratio for tighter margins
         internal const double AspectRatio = 4.0;
         private bool _isResizing = false;
 
@@ -52,6 +53,7 @@ namespace ClockAlarmWidget.App
         internal bool _settingsLoaded = false;
 
         // ── Timers ────────────────────────────────────────────────────
+        private readonly DispatcherTimer _menuCloseTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
         internal DispatcherTimer? _clockTimer;
         internal DispatcherTimer? _autoCycleTimer;
 
@@ -62,6 +64,7 @@ namespace ClockAlarmWidget.App
         // ── Snooze ────────────────────────────────────────────────────
         internal DateTime? _snoozeUntil;
 
+        // ── Weather ───────────────────────────────────────────────────
 
         // ── World Clock ───────────────────────────────────────────────
         internal TimeZoneInfo? _homeTz;
@@ -72,6 +75,11 @@ namespace ClockAlarmWidget.App
         internal CountdownEvent? _activeCountdownNotification;
         internal DateTime? _countdownNotificationFiredAt;
         internal const int CountdownAutoClearSeconds = 60;
+
+        // ── Stopwatch ─────────────────────────────────────────────────
+        private System.Windows.Forms.NotifyIcon? _trayIcon;
+
+        // ── Timer ─────────────────────────────────────────────────────
 
         // ── Pulse animations ──────────────────────────────────────────
         internal Storyboard? _pulseStoryboard;
@@ -84,16 +92,27 @@ namespace ClockAlarmWidget.App
         public MainWindow()
         {
             InitializeComponent();
-
-            // ── Initialize System Tray Icon ──
-            _trayIcon = new System.Windows.Forms.NotifyIcon
+            var iconResource = System.Windows.Application.GetResourceStream(new Uri("storeassets/clock.ico", UriKind.Relative));
+            using (var stream = iconResource.Stream)
             {
-                Icon = System.Drawing.SystemIcons.Application,
-                Text = "Clock Alarm Widget",
-                Visible = true
+                _trayIcon = new System.Windows.Forms.NotifyIcon { Icon = new System.Drawing.Icon(stream), Text = "ClockAlarmWidget", Visible = true };
+            }
+            _trayIcon.MouseUp += (sender, args) =>
+            {
+                if (args.Button == System.Windows.Forms.MouseButtons.Left)
+                {
+                    Show(); WindowState = System.Windows.WindowState.Normal; Activate();
+                }
+                else if (args.Button == System.Windows.Forms.MouseButtons.Right)
+                {
+                    Activate(); MainContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint; MainContextMenu.IsOpen = true;
+                }
             };
-            _trayIcon.MouseClick += TrayIcon_MouseClick;
-
+            _menuCloseTimer.Tick += (sender, args) => { _menuCloseTimer.Stop(); MainContextMenu.IsOpen = false; };
+            MainContextMenu.Closed += (sender, args) => _menuCloseTimer.Stop();
+            MainContextMenu.PreviewMouseDown += (sender, args) => _menuCloseTimer.Stop();
+            MainContextMenu.PreviewKeyDown += (sender, args) => _menuCloseTimer.Stop();
+            MainContextMenu.AddHandler(MenuItem.ClickEvent, new RoutedEventHandler(OnMenuItemClick), true);
             LoadSettings();
             BuildPulseAnimations();
             StartClock();
@@ -104,56 +123,45 @@ namespace ClockAlarmWidget.App
             _alarmService.Start();
             UpdateAlarmDisplay();
 
-
             LoadWorldClockTimezones();
 
             _countdownService.Load();
             _countdownService.CountdownFired += OnCountdownFired;
 
+
+
             SizeChanged += OnSizeChanged;
             LocationChanged += (s, e) => SaveSettings();
             Closing += (s, e) =>
             {
-                SaveSettings();
-                _alarmService.Stop();
-                StopAutoCycle();
-
-                // Ensure tray icon is removed on exit
                 if (_trayIcon != null)
                 {
                     _trayIcon.Visible = false;
                     _trayIcon.Dispose();
+                    _trayIcon = null;
                 }
+                _menuCloseTimer.Stop();
+                SaveSettings();
+                _alarmService.Stop();
+                StopAutoCycle();
             };
         }
 
         // ═════════════════════════════════════════════════════════════
-        // System Tray Interactions
+        // Pro menu visibility
         // ═════════════════════════════════════════════════════════════
-        private void TrayIcon_MouseClick(object? sender, System.Windows.Forms.MouseEventArgs e)
+        private void OnMenuItemClick(object sender, RoutedEventArgs e)
         {
-            if (e.Button == System.Windows.Forms.MouseButtons.Left)
-            {
-                // Left-click toggles widget visibility
-                if (this.Visibility == Visibility.Visible)
-                {
-                    this.Visibility = Visibility.Hidden;
-                }
-                else
-                {
-                    this.Visibility = Visibility.Visible;
-                    this.Activate(); // Bring to front
-                }
-            }
-            else if (e.Button == System.Windows.Forms.MouseButtons.Right)
-            {
-                // Right-click opens the WPF Context Menu at the cursor
-                this.Activate();
-                MainContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
-                MainContextMenu.IsOpen = true;
-            }
+            if (e.OriginalSource is MenuItem item && item.IsCheckable && !item.HasItems &&
+                !(item.Header?.ToString()?.Contains("Custom", StringComparison.OrdinalIgnoreCase) ?? false))
+                ScheduleMenuClose();
         }
 
+        private void ScheduleMenuClose()
+        {
+            _menuCloseTimer.Stop();
+            _menuCloseTimer.Start();
+        }
 
         // ═════════════════════════════════════════════════════════════
         // Drag + double-click mode cycle
@@ -221,21 +229,9 @@ namespace ClockAlarmWidget.App
             SendMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_SIZE_BOTTOM_RIGHT, IntPtr.Zero);
         }
 
-        private void MenuExploreApps_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = "https://mrwizard2u.github.io/",
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show("Could not open the link: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+        // ═════════════════════════════════════════════════════════════
+        // Exit
+        // ═════════════════════════════════════════════════════════════
 
         private void MenuExit_Click(object sender, RoutedEventArgs e)
             => System.Windows.Application.Current.Shutdown();
